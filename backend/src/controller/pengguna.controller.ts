@@ -1,0 +1,84 @@
+import { Request, Response } from "express";
+import penggunaService from "../services/pengguna.service";
+import response from "../utils/response";
+
+export default {
+	async getAllPengguna(req: Request, res: Response) {
+		try {
+			const pengguna = await penggunaService.getAll();
+			return response.success(
+				res,
+				pengguna,
+				"Berhasil mengambil seluruh data pengguna",
+			);
+		} catch (error) {
+			return response.error(res, error, "Gagal mengambil data pengguna");
+		}
+	},
+
+	async getPenggunaById(req: Request, res: Response) {
+		try {
+			const { id } = req.params;
+
+			if (typeof id !== "string") {
+				return response.badRequest(res, "ID pengguna tidak valid");
+			}
+
+			const pengguna = await penggunaService.getById(id);
+
+			if (!pengguna) {
+				return response.notFound(res, "Pengguna tidak ditemukan");
+			}
+
+			return response.success(
+				res,
+				pengguna,
+				"Berhasil mengambil data pengguna",
+			);
+		} catch (error) {
+			return response.error(res, error, "Gagal mengambil data pengguna");
+		}
+	},
+
+	async createPengguna(req: Request, res: Response) {
+		try {
+			const pengguna = await penggunaService.create(req.body);
+
+			return response.created(res, pengguna, "Pengguna berhasil dibuat");
+		} catch (error) {
+			return response.error(res, error, "Gagal membuat pengguna");
+		}
+	},
+
+	async updatePengguna(req: Request, res: Response) {
+		try {
+			const { id } = req.params;
+
+			if (typeof id !== "string") {
+				return response.badRequest(res, "ID pengguna tidak valid");
+			}
+
+			const pengguna = await penggunaService.update(id, req.body);
+
+			return response.success(res, pengguna, "Pengguna berhasil diperbarui");
+		} catch (error) {
+			return response.error(res, error, "Gagal memperbarui pengguna");
+		}
+	},
+
+	async deletePengguna(req: Request, res: Response) {
+		try {
+			const { id } = req.params;
+
+			if (typeof id !== "string") {
+				return response.badRequest(res, "ID pengguna tidak valid");
+			}
+
+			await penggunaService.delete(id);
+
+			return response.success(res, null, "Pengguna berhasil dihapus");
+		} catch (error) {
+			return response.error(res, error, "Gagal menghapus pengguna");
+		}
+	},
+};

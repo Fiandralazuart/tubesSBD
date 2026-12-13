@@ -16,7 +16,7 @@ app.get("/api/health", (_req, res) => {
 	});
 });
 
-app.get("/api", router);
+app.use("/api", router);
 
 app.get("/", (_req, res) => {
 	res.status(200).json({
