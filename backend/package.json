@@ -1,0 +1,30 @@
+{
+	"name": "backend",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"dev": "tsx watch src/server.ts",
+		"db:schema": "tsx database/script/schema.ts",
+		"db:seed": "tsx database/script/seed.ts",
+		"db:setup": "npm run db:schema && npm run db:seed",
+		"build": "tsc",
+		"start": "node dist/src/server.js"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"devDependencies": {
+		"@types/cors": "^2.8.19",
+		"@types/express": "^5.0.6",
+		"@types/node": "^26.6.12",
+		"tsx": "^4.23.16",
+		"typescript": "^7.0.2"
+	},
+	"dependencies": {
+		"cors": "^2.8.6",
+		"dotenv": "^18.0.10",
+		"express": "^5.3.0",
+		"mysql2": "^3.26.6"
+	}
+}

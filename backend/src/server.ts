@@ -1,0 +1,27 @@
+import dotenv from "dotenv";
+import app from "./app";
+import pool from "./config/database";
+
+dotenv.config();
+
+const PORT = Number(process.env.PORT || 3000);
+
+async function startServer() {
+	try {
+		const connection = await pool.getConnection();
+
+		console.log("Database connected successfully!");
+
+		connection.release();
+
+		app.listen(PORT, () => {
+			console.log(`RentHouse API running on http://localhost:${PORT}`);
+		});
+	} catch (error) {
+		console.error("Failed to connect to database:", error);
+		await pool.end();
+		process.exit(1);
+	}
+}
+
+startServer();
