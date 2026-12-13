@@ -2,6 +2,7 @@ import mysql from "mysql2/promise";
 import dotenv from "dotenv";
 import fs from "node:fs/promises";
 import path from "node:path";
+import bcrypt from "bcrypt";
 
 dotenv.config();
 
@@ -17,7 +18,15 @@ async function main() {
 	});
 
 	try {
-		const sql = await fs.readFile(path.resolve("database/seed.sql"), "utf8");
+		const sqlPath = path.resolve("database/seed.sql");
+		let sql = await fs.readFile(sqlPath, "utf8");
+
+		const hashedPassword = await bcrypt.hash("Udinkicau12", 10);
+
+		sql = sql.replaceAll(
+			"$2b$10$GANTI_DENGAN_HASH_BCRYPT_VALID",
+			hashedPassword,
+		);
 
 		await connection.query(sql);
 

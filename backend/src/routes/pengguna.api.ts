@@ -13,7 +13,7 @@ import authorizeMiddleware from "../middleware/authorize.middleware";
 const router = express.Router();
 
 router
-	.route("/pengguna")
+	.route("/")
 	.get(
 		authMiddleware,
 		authorizeMiddleware("ADMIN"),
@@ -27,7 +27,7 @@ router
 	);
 
 router
-	.route("/pengguna/:id")
+	.route("/:id")
 	.get(
 		authMiddleware,
 		authorizeMiddleware("ADMIN"),
