@@ -23,21 +23,49 @@ interface PenggunaInput {
 const roleValid = ["ADMIN", "PEMILIK", "PENYEWA"];
 
 class PenggunaService {
-	async getAll(): Promise<Pengguna[]> {
+	async getAll(params: { search: string; page: number; limit: number }) {
+		const { search, page, limit } = params;
+		const offset = (page - 1) * limit;
+
+		const where = search
+			? `WHERE nama LIKE ?
+           OR surel LIKE ?
+           OR no_telepon LIKE ?
+           OR peran LIKE ?`
+			: "";
+
+		const searchValue = `%${search}%`;
+
+		const values = search
+			? [searchValue, searchValue, searchValue, searchValue]
+			: [];
+
 		const [rows] = await pool.execute<RowDataPacket[]>(
 			`SELECT
-                id_pengguna,
-                nama,
-                surel,
-                no_telepon,
-                alamat,
-                peran,
-                dibuat_pada
-             FROM pengguna
-             ORDER BY id_pengguna DESC`,
+            id_pengguna,
+            nama,
+            surel,
+            no_telepon,
+            alamat,
+            peran,
+            dibuat_pada
+         FROM pengguna
+         ${where}
+         LIMIT ? OFFSET ?`,
+			[...values, limit, offset],
 		);
 
-		return rows as Pengguna[];
+		const [countRows] = await pool.execute<RowDataPacket[]>(
+			`SELECT COUNT(*) AS totalData
+         FROM pengguna
+         ${where}`,
+			values,
+		);
+
+		return {
+			data: rows,
+			totalData: Number(countRows[0]?.totalData ?? 0),
+		};
 	}
 
 	async getById(id: string): Promise<Pengguna | null> {

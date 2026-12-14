@@ -19,26 +19,60 @@ interface Rumah extends RowDataPacket {
 }
 
 export default {
-	async getAll(user: IUserToken) {
-		let query = `
-            SELECT *
-            FROM rumah
-        `;
+	async getAll(
+		user: IUserToken,
+		params: {
+			search: string;
+			page: number;
+			limit: number;
+		},
+	) {
+		const { search, page, limit } = params;
+		const offset = (page - 1) * limit;
 
-		const values: string[] = [];
+		const conditions: string[] = [];
+		const values: (string | number)[] = [];
 
 		if (user.peran === "PEMILIK") {
-			query += " WHERE id_pengguna = ?";
+			conditions.push("id_pengguna = ?");
 			values.push(user.id_pengguna);
-		} else if (user.peran === "PENYEWA") {
-			query += " WHERE status_publikasi = TRUE";
 		}
 
-		query += " ORDER BY dibuat_pada DESC";
+		if (user.peran === "PENYEWA") {
+			conditions.push("status_publikasi = TRUE");
+		}
 
-		const [rows] = await pool.execute<Rumah[]>(query, values);
+		if (search) {
+			conditions.push(
+				`(nama_properti LIKE ? OR kota LIKE ? OR alamat LIKE ? OR tipe LIKE ?)`,
+			);
 
-		return rows;
+			const searchValue = `%${search}%`;
+
+			values.push(searchValue, searchValue, searchValue, searchValue);
+		}
+
+		const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+
+		const [rows] = await pool.execute<Rumah[]>(
+			`SELECT *
+         FROM rumah
+         ${where}
+         LIMIT ? OFFSET ?`,
+			[...values, limit, offset],
+		);
+
+		const [countRows] = await pool.execute<RowDataPacket[]>(
+			`SELECT COUNT(*) AS totalData
+         FROM rumah
+         ${where}`,
+			values,
+		);
+
+		return {
+			data: rows,
+			totalData: Number(countRows[0]?.totalData ?? 0),
+		};
 	},
 
 	async getById(id: string, user: IUserToken) {

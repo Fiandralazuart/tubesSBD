@@ -5,14 +5,33 @@ import response from "../utils/response";
 export default {
 	async getAllPengguna(req: Request, res: Response) {
 		try {
-			const pengguna = await penggunaService.getAll();
+			const page = Math.max(1, Number(req.query.page) || 1);
+			const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+
+			const search =
+				typeof req.query.search === "string" ? req.query.search.trim() : "";
+
+			const result = await penggunaService.getAll({
+				search,
+				page,
+				limit,
+			});
+
 			return response.success(
 				res,
-				pengguna,
-				"Berhasil mengambil seluruh data pengguna",
+				{
+					data: result.data,
+					meta: {
+						page,
+						limit,
+						totalData: result.totalData,
+						totalPage: Math.ceil(result.totalData / limit),
+					},
+				},
+				"Successfully retrieved users",
 			);
 		} catch (error) {
-			return response.error(res, error, "Gagal mengambil data pengguna");
+			return response.error(res, error, "Failed to retrieve users");
 		}
 	},
 

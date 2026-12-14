@@ -7,15 +7,34 @@ export default {
 	async getAllRumah(req: Request, res: Response) {
 		try {
 			const user = (req as IReqUser).user!;
-			const rumah = await rumahService.getAll(user);
+
+			const page = Math.max(1, Number(req.query.page) || 1);
+			const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+
+			const search =
+				typeof req.query.search === "string" ? req.query.search.trim() : "";
+
+			const result = await rumahService.getAll(user, {
+				search,
+				page,
+				limit,
+			});
 
 			return response.success(
 				res,
-				rumah,
-				"Berhasil mengambil seluruh data rumah",
+				{
+					data: result.data,
+					meta: {
+						page,
+						limit,
+						totalData: result.totalData,
+						totalPage: Math.ceil(result.totalData / limit),
+					},
+				},
+				"Successfully retrieved houses",
 			);
 		} catch (error) {
-			return response.error(res, error, "Gagal mengambil data rumah");
+			return response.error(res, error, "Failed to retrieve houses");
 		}
 	},
 
