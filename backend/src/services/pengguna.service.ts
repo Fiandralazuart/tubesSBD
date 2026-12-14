@@ -1,5 +1,7 @@
 import pool from "../config/database";
 import { ExecuteValues, ResultSetHeader, RowDataPacket } from "mysql2";
+import { PoolConnection } from "mysql2/promise";
+import activityLogService from "./activityLog.service";
 
 export interface Pengguna {
 	id_pengguna: string;
@@ -29,9 +31,9 @@ class PenggunaService {
 
 		const where = search
 			? `WHERE nama LIKE ?
-           OR surel LIKE ?
-           OR no_telepon LIKE ?
-           OR peran LIKE ?`
+               OR surel LIKE ?
+               OR no_telepon LIKE ?
+               OR peran LIKE ?`
 			: "";
 
 		const searchValue = `%${search}%`;
@@ -42,23 +44,24 @@ class PenggunaService {
 
 		const [rows] = await pool.execute<RowDataPacket[]>(
 			`SELECT
-            id_pengguna,
-            nama,
-            surel,
-            no_telepon,
-            alamat,
-            peran,
-            dibuat_pada
-         FROM pengguna
-         ${where}
-         LIMIT ? OFFSET ?`,
+                id_pengguna,
+                nama,
+                surel,
+                no_telepon,
+                alamat,
+                peran,
+                dibuat_pada
+             FROM pengguna
+             ${where}
+             ORDER BY dibuat_pada DESC
+             LIMIT ? OFFSET ?`,
 			[...values, limit, offset],
 		);
 
 		const [countRows] = await pool.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
-         FROM pengguna
-         ${where}`,
+             FROM pengguna
+             ${where}`,
 			values,
 		);
 
@@ -83,35 +86,65 @@ class PenggunaService {
 			[id],
 		);
 
-		return (rows[0] as Pengguna) || null;
+		const pengguna = rows[0];
+		return pengguna ? (pengguna as Pengguna) : null;
 	}
 
 	async create(data: PenggunaInput): Promise<string> {
 		this.validateInput(data);
 
-		const [result] = await pool.execute<ResultSetHeader>(
-			`INSERT INTO pengguna (
-                nama,
-                surel,
-                kata_sandi,
-                no_telepon,
-                alamat,
-                peran
-            ) VALUES (?, ?, ?, ?, ?, ?)`,
-			[
-				data.nama,
-				data.surel,
-				data.kata_sandi,
-				data.no_telepon,
-				data.alamat ?? null,
-				data.peran,
-			],
-		);
+		const connection = await pool.getConnection();
 
-		return String(result.insertId);
+		try {
+			await connection.beginTransaction();
+
+			const [result] = await connection.execute<ResultSetHeader>(
+				`INSERT INTO pengguna (
+                    nama,
+                    surel,
+                    kata_sandi,
+                    no_telepon,
+                    alamat,
+                    peran
+                ) VALUES (?, ?, ?, ?, ?, ?)`,
+				[
+					data.nama,
+					data.surel,
+					data.kata_sandi,
+					data.no_telepon,
+					data.alamat ?? null,
+					data.peran,
+				],
+			);
+
+			const id = String(result.insertId);
+
+			await activityLogService.create(
+				{
+					id_pengguna: id,
+					aktivitas: `Menambahkan pengguna ${data.nama}`,
+					tabel_terkait: "pengguna",
+					id_data: id,
+				},
+				connection,
+			);
+
+			await connection.commit();
+
+			return id;
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
+		}
 	}
 
-	async update(id: string, data: Partial<PenggunaInput>): Promise<boolean> {
+	async update(
+		id: string,
+		data: Partial<PenggunaInput>,
+		actorId: string,
+	): Promise<boolean> {
 		const allowedFields = [
 			"nama",
 			"surel",
@@ -145,26 +178,106 @@ class PenggunaService {
 			throw new Error("Format email tidak valid");
 		}
 
-		values.push(id);
+		const connection = await pool.getConnection();
 
-		const [result] = await pool.execute<ResultSetHeader>(
-			`UPDATE pengguna
-         SET ${fields.join(", ")}
-         WHERE id_pengguna = ?`,
-			values,
-		);
+		try {
+			await connection.beginTransaction();
 
-		return result.affectedRows > 0;
+			const [rows] = await connection.execute<RowDataPacket[]>(
+				`SELECT id_pengguna, nama
+                 FROM pengguna
+                 WHERE id_pengguna = ?
+                 FOR UPDATE`,
+				[id],
+			);
+
+			const pengguna = rows[0];
+
+			if (!pengguna) {
+				await connection.rollback();
+				return false;
+			}
+
+			values.push(id);
+
+			const [result] = await connection.execute<ResultSetHeader>(
+				`UPDATE pengguna
+                 SET ${fields.join(", ")}
+                 WHERE id_pengguna = ?`,
+				values,
+			);
+
+			if (result.affectedRows > 0) {
+				await activityLogService.create(
+					{
+						id_pengguna: actorId,
+						aktivitas: `Memperbarui data pengguna ${pengguna.nama}`,
+						tabel_terkait: "pengguna",
+						id_data: id,
+					},
+					connection,
+				);
+			}
+
+			await connection.commit();
+
+			return result.affectedRows > 0;
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
+		}
 	}
 
-	async delete(id: string): Promise<boolean> {
-		const [result] = await pool.execute<ResultSetHeader>(
-			`DELETE FROM pengguna
-             WHERE id_pengguna = ?`,
-			[id],
-		);
+	async delete(id: string, actorId: string): Promise<boolean> {
+		const connection = await pool.getConnection();
 
-		return result.affectedRows > 0;
+		try {
+			await connection.beginTransaction();
+
+			const [rows] = await connection.execute<RowDataPacket[]>(
+				`SELECT id_pengguna, nama
+                 FROM pengguna
+                 WHERE id_pengguna = ?
+                 FOR UPDATE`,
+				[id],
+			);
+
+			const pengguna = rows[0];
+
+			if (!pengguna) {
+				await connection.rollback();
+				return false;
+			}
+
+			const [result] = await connection.execute<ResultSetHeader>(
+				`DELETE FROM pengguna
+                 WHERE id_pengguna = ?`,
+				[id],
+			);
+
+			if (result.affectedRows > 0) {
+				await activityLogService.create(
+					{
+						id_pengguna: actorId,
+						aktivitas: `Menghapus pengguna ${pengguna.nama}`,
+						tabel_terkait: "pengguna",
+						id_data: id,
+					},
+					connection,
+				);
+			}
+
+			await connection.commit();
+
+			return result.affectedRows > 0;
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
+		}
 	}
 
 	private validateInput(data: PenggunaInput): void {

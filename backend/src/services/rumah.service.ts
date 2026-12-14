@@ -5,6 +5,7 @@ import {
 	UpdateRumahInput,
 } from "../validations/rumah.validation";
 import { IUserToken } from "../utils/interface";
+import activityLogService from "./activityLog.service";
 
 interface Rumah extends RowDataPacket {
 	id_rumah: string;
@@ -48,7 +49,6 @@ export default {
 			);
 
 			const searchValue = `%${search}%`;
-
 			values.push(searchValue, searchValue, searchValue, searchValue);
 		}
 
@@ -56,16 +56,17 @@ export default {
 
 		const [rows] = await pool.execute<Rumah[]>(
 			`SELECT *
-         FROM rumah
-         ${where}
-         LIMIT ? OFFSET ?`,
+       FROM rumah
+       ${where}
+       ORDER BY dibuat_pada DESC
+       LIMIT ? OFFSET ?`,
 			[...values, limit, offset],
 		);
 
 		const [countRows] = await pool.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
-         FROM rumah
-         ${where}`,
+       FROM rumah
+       ${where}`,
 			values,
 		);
 
@@ -77,10 +78,10 @@ export default {
 
 	async getById(id: string, user: IUserToken) {
 		let query = `
-            SELECT *
-            FROM rumah
-            WHERE id_rumah = ?
-        `;
+      SELECT *
+      FROM rumah
+      WHERE id_rumah = ?
+    `;
 
 		const values: string[] = [id];
 
@@ -93,7 +94,7 @@ export default {
 
 		const [rows] = await pool.execute<Rumah[]>(query, values);
 
-		return rows[0] || null;
+		return rows[0] ?? null;
 	},
 
 	async create(data: CreateRumahInput, user: IUserToken) {
@@ -104,85 +105,209 @@ export default {
 			throw new Error("ID pemilik rumah wajib diisi");
 		}
 
-		const [result] = await pool.execute<ResultSetHeader>(
-			`INSERT INTO rumah
-            (
-                id_pengguna,
-                nama_properti,
-                kota,
-                alamat,
-                harga_per_malam,
-                tipe,
-                status_publikasi
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			[
-				idPengguna,
-				data.nama_properti,
-				data.kota,
-				data.alamat,
-				data.harga_per_malam,
-				data.tipe,
-				data.status_publikasi ?? false,
-			],
-		);
+		const connection = await pool.getConnection();
 
-		return this.getById(String(result.insertId), {
-			id_pengguna: idPengguna,
-			peran: "ADMIN",
-		});
+		try {
+			await connection.beginTransaction();
+
+			if (user.peran === "ADMIN") {
+				const [ownerRows] = await connection.execute<RowDataPacket[]>(
+					`SELECT id_pengguna
+           FROM pengguna
+           WHERE id_pengguna = ?
+           AND peran = 'PEMILIK'
+           FOR UPDATE`,
+					[idPengguna],
+				);
+
+				if (ownerRows.length === 0) {
+					throw new Error("Pengguna yang dipilih bukan pemilik");
+				}
+			}
+
+			const [result] = await connection.execute<ResultSetHeader>(
+				`INSERT INTO rumah (
+          id_pengguna,
+          nama_properti,
+          kota,
+          alamat,
+          harga_per_malam,
+          tipe,
+          status_publikasi
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)`,
+				[
+					idPengguna,
+					data.nama_properti,
+					data.kota,
+					data.alamat,
+					data.harga_per_malam,
+					data.tipe,
+					data.status_publikasi ?? false,
+				],
+			);
+
+			await activityLogService.create(
+				{
+					id_pengguna: user.id_pengguna,
+					aktivitas: "Menambahkan rumah baru",
+					tabel_terkait: "rumah",
+					id_data: String(result.insertId),
+				},
+				connection,
+			);
+
+			await connection.commit();
+
+			return this.getById(String(result.insertId), {
+				id_pengguna: idPengguna,
+				peran: "ADMIN",
+			});
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
+		}
 	},
 
 	async update(id: string, data: UpdateRumahInput, user: IUserToken) {
-		const fields = Object.keys(data) as (keyof UpdateRumahInput)[];
+		const connection = await pool.getConnection();
 
-		const values = fields.map((field) => data[field]) as (
-			| string
-			| number
-			| boolean
-		)[];
-		const setQuery = fields.map((field) => `${field} = ?`).join(", ");
+		try {
+			await connection.beginTransaction();
 
-		let query = `
-            UPDATE rumah
-            SET ${setQuery}
-            WHERE id_rumah = ?
-        `;
+			let selectQuery = `
+        SELECT id_rumah, id_pengguna
+        FROM rumah
+        WHERE id_rumah = ?
+      `;
 
-		values.push(id);
+			const selectValues: string[] = [id];
 
-		if (user.peran === "PEMILIK") {
-			query += " AND id_pengguna = ?";
-			values.push(user.id_pengguna);
+			if (user.peran === "PEMILIK") {
+				selectQuery += " AND id_pengguna = ?";
+				selectValues.push(user.id_pengguna);
+			}
+
+			selectQuery += " FOR UPDATE";
+
+			const [rows] = await connection.execute<Rumah[]>(
+				selectQuery,
+				selectValues,
+			);
+
+			if (rows.length === 0) {
+				await connection.rollback();
+				return null;
+			}
+
+			const rumah = rows[0];
+
+			if (!rumah) {
+				await connection.rollback();
+				return null;
+			}
+
+			const fields = Object.keys(data) as (keyof UpdateRumahInput)[];
+
+			if (fields.length === 0) {
+				throw new Error("Tidak ada data yang diperbarui");
+			}
+
+			const values = fields.map((field) => data[field]) as (
+				| string
+				| number
+				| boolean
+			)[];
+
+			const setQuery = fields.map((field) => `${field} = ?`).join(", ");
+
+			const [result] = await connection.execute<ResultSetHeader>(
+				`UPDATE rumah
+         SET ${setQuery}
+         WHERE id_rumah = ?`,
+				[...values, id],
+			);
+
+			if (result.affectedRows > 0) {
+				await activityLogService.create(
+					{
+						id_pengguna: user.id_pengguna,
+						aktivitas: "Memperbarui data rumah",
+						tabel_terkait: "rumah",
+						id_data: id,
+					},
+					connection,
+				);
+			}
+
+			await connection.commit();
+
+			return this.getById(id, {
+				id_pengguna: rumah.id_pengguna,
+				peran: "ADMIN",
+			});
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
 		}
-
-		const [result] = await pool.execute<ResultSetHeader>(query, values);
-
-		if (result.affectedRows === 0) {
-			return null;
-		}
-
-		return this.getById(id, {
-			id_pengguna: user.id_pengguna,
-			peran: "ADMIN",
-		});
 	},
 
 	async delete(id: string, user: IUserToken) {
-		let query = `
-            DELETE FROM rumah
-            WHERE id_rumah = ?
-        `;
+		const connection = await pool.getConnection();
 
-		const values: string[] = [id];
+		try {
+			await connection.beginTransaction();
 
-		if (user.peran === "PEMILIK") {
-			query += " AND id_pengguna = ?";
-			values.push(user.id_pengguna);
+			let query = `
+        SELECT id_rumah
+        FROM rumah
+        WHERE id_rumah = ?
+      `;
+
+			const values: string[] = [id];
+
+			if (user.peran === "PEMILIK") {
+				query += " AND id_pengguna = ?";
+				values.push(user.id_pengguna);
+			}
+
+			query += " FOR UPDATE";
+
+			const [rows] = await connection.execute<Rumah[]>(query, values);
+
+			if (rows.length === 0) {
+				await connection.rollback();
+				return false;
+			}
+
+			await connection.execute(
+				`DELETE FROM rumah
+         WHERE id_rumah = ?`,
+				[id],
+			);
+
+			await activityLogService.create(
+				{
+					id_pengguna: user.id_pengguna,
+					aktivitas: "Menghapus rumah",
+					tabel_terkait: "rumah",
+					id_data: id,
+				},
+				connection,
+			);
+
+			await connection.commit();
+
+			return true;
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
 		}
-
-		const [result] = await pool.execute<ResultSetHeader>(query, values);
-
-		return result.affectedRows > 0;
 	},
 };

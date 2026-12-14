@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import penggunaService from "../services/pengguna.service";
 import response from "../utils/response";
+import { IReqUser } from "../utils/interface";
 
 export default {
 	async getAllPengguna(req: Request, res: Response) {
@@ -69,7 +70,7 @@ export default {
 		}
 	},
 
-	async updatePengguna(req: Request, res: Response) {
+	async updatePengguna(req: IReqUser, res: Response) {
 		try {
 			const { id } = req.params;
 
@@ -77,15 +78,19 @@ export default {
 				return response.badRequest(res, "ID pengguna tidak valid");
 			}
 
-			const pengguna = await penggunaService.update(id, req.body);
+			const result = await penggunaService.update(
+				id,
+				req.body,
+				req.user!.id_pengguna,
+			);
 
-			return response.success(res, pengguna, "Pengguna berhasil diperbarui");
+			return response.success(res, result, "Pengguna berhasil diperbarui");
 		} catch (error) {
 			return response.error(res, error, "Gagal memperbarui pengguna");
 		}
 	},
 
-	async deletePengguna(req: Request, res: Response) {
+	async deletePengguna(req: IReqUser, res: Response) {
 		try {
 			const { id } = req.params;
 
@@ -93,9 +98,9 @@ export default {
 				return response.badRequest(res, "ID pengguna tidak valid");
 			}
 
-			await penggunaService.delete(id);
+			const result = await penggunaService.delete(id, req.user!.id_pengguna);
 
-			return response.success(res, null, "Pengguna berhasil dihapus");
+			return response.success(res, result, "Pengguna berhasil dihapus");
 		} catch (error) {
 			return response.error(res, error, "Gagal menghapus pengguna");
 		}

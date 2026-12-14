@@ -5,6 +5,7 @@ import {
 	CreateSewaInput,
 	UpdateSewaInput,
 } from "../validations/sewa.validation";
+import activityLogService from "./activityLog.service";
 
 interface Rumah extends RowDataPacket {
 	id_rumah: string;
@@ -20,6 +21,7 @@ interface Sewa extends RowDataPacket {
 	status_sewa: string;
 	tanggal_mulai: Date;
 	tanggal_selesai: Date;
+	alasan_pembatalan: string | null;
 }
 
 export default {
@@ -49,16 +51,15 @@ export default {
 
 		if (search) {
 			conditions.push(`
-                (
-                    r.nama_properti LIKE ?
-                    OR r.kota LIKE ?
-                    OR p.nama LIKE ?
-                    OR s.status_sewa LIKE ?
-                )
-            `);
+        (
+          r.nama_properti LIKE ?
+          OR r.kota LIKE ?
+          OR p.nama LIKE ?
+          OR s.status_sewa LIKE ?
+        )
+      `);
 
 			const searchValue = `%${search}%`;
-
 			values.push(searchValue, searchValue, searchValue, searchValue);
 		}
 
@@ -66,36 +67,36 @@ export default {
 
 		const [rows] = await pool.execute<RowDataPacket[]>(
 			`SELECT
-                s.id_sewa,
-                s.id_pengguna,
-                s.id_rumah,
-                p.nama AS nama_penyewa,
-                r.nama_properti,
-                r.kota,
-                s.tanggal_mulai,
-                s.tanggal_selesai,
-                s.jumlah_malam,
-                s.total_harga,
-                s.status_sewa,
-                s.status_pengembalian,
-                s.jumlah_pengembalian,
-                s.alasan_pembatalan,
-                s.dibuat_pada
-            FROM sewa s
-            JOIN rumah r ON s.id_rumah = r.id_rumah
-            JOIN pengguna p ON s.id_pengguna = p.id_pengguna
-            ${where}
-            ORDER BY s.dibuat_pada DESC
-            LIMIT ? OFFSET ?`,
+         s.id_sewa,
+         s.id_pengguna,
+         s.id_rumah,
+         p.nama AS nama_penyewa,
+         r.nama_properti,
+         r.kota,
+         s.tanggal_mulai,
+         s.tanggal_selesai,
+         s.jumlah_malam,
+         s.total_harga,
+         s.status_sewa,
+         s.status_pengembalian,
+         s.jumlah_pengembalian,
+         s.alasan_pembatalan,
+         s.dibuat_pada
+       FROM sewa s
+       JOIN rumah r ON s.id_rumah = r.id_rumah
+       JOIN pengguna p ON s.id_pengguna = p.id_pengguna
+       ${where}
+       ORDER BY s.dibuat_pada DESC
+       LIMIT ? OFFSET ?`,
 			[...values, limit, offset],
 		);
 
 		const [countRows] = await pool.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
-             FROM sewa s
-             JOIN rumah r ON s.id_rumah = r.id_rumah
-             JOIN pengguna p ON s.id_pengguna = p.id_pengguna
-             ${where}`,
+       FROM sewa s
+       JOIN rumah r ON s.id_rumah = r.id_rumah
+       JOIN pengguna p ON s.id_pengguna = p.id_pengguna
+       ${where}`,
 			values,
 		);
 
@@ -107,17 +108,17 @@ export default {
 
 	async getById(id: string, user: IUserToken) {
 		let query = `
-            SELECT
-                s.*,
-                p.nama AS nama_penyewa,
-                r.nama_properti,
-                r.kota,
-                r.id_pengguna AS id_pemilik
-            FROM sewa s
-            JOIN rumah r ON s.id_rumah = r.id_rumah
-            JOIN pengguna p ON s.id_pengguna = p.id_pengguna
-            WHERE s.id_sewa = ?
-        `;
+      SELECT
+        s.*,
+        p.nama AS nama_penyewa,
+        r.nama_properti,
+        r.kota,
+        r.id_pengguna AS id_pemilik
+      FROM sewa s
+      JOIN rumah r ON s.id_rumah = r.id_rumah
+      JOIN pengguna p ON s.id_pengguna = p.id_pengguna
+      WHERE s.id_sewa = ?
+    `;
 
 		const values: string[] = [id];
 
@@ -133,7 +134,7 @@ export default {
 
 		const [rows] = await pool.execute<RowDataPacket[]>(query, values);
 
-		return rows[0] || null;
+		return rows[0] ?? null;
 	},
 
 	async create(data: CreateSewaInput, user: IUserToken) {
@@ -148,13 +149,13 @@ export default {
 
 			const [rumahRows] = await connection.execute<Rumah[]>(
 				`SELECT
-                    id_rumah,
-                    id_pengguna,
-                    harga_per_malam,
-                    status_publikasi
-                 FROM rumah
-                 WHERE id_rumah = ?
-                 FOR UPDATE`,
+           id_rumah,
+           id_pengguna,
+           harga_per_malam,
+           status_publikasi
+         FROM rumah
+         WHERE id_rumah = ?
+         FOR UPDATE`,
 				[data.id_rumah],
 			);
 
@@ -182,16 +183,16 @@ export default {
 
 			const [bookingRows] = await connection.execute<Sewa[]>(
 				`SELECT id_sewa
-                 FROM sewa
-                 WHERE id_rumah = ?
-                 AND status_sewa IN (
-                    'MENUNGGU',
-                    'DISETUJUI',
-                    'BERLANGSUNG'
-                 )
-                 AND tanggal_mulai < ?
-                 AND tanggal_selesai > ?
-                 FOR UPDATE`,
+         FROM sewa
+         WHERE id_rumah = ?
+         AND status_sewa IN (
+           'MENUNGGU',
+           'DISETUJUI',
+           'BERLANGSUNG'
+         )
+         AND tanggal_mulai < ?
+         AND tanggal_selesai > ?
+         FOR UPDATE`,
 				[data.id_rumah, tanggalSelesai, tanggalMulai],
 			);
 
@@ -203,16 +204,16 @@ export default {
 
 			const [result] = await connection.execute<ResultSetHeader>(
 				`INSERT INTO sewa (
-                    id_pengguna,
-                    id_rumah,
-                    tanggal_mulai,
-                    tanggal_selesai,
-                    jumlah_malam,
-                    total_harga,
-                    status_sewa,
-                    status_pengembalian
-                )
-                VALUES (?, ?, ?, ?, ?, ?, 'MENUNGGU', 'TIDAK_ADA')`,
+           id_pengguna,
+           id_rumah,
+           tanggal_mulai,
+           tanggal_selesai,
+           jumlah_malam,
+           total_harga,
+           status_sewa,
+           status_pengembalian
+         )
+         VALUES (?, ?, ?, ?, ?, ?, 'MENUNGGU', 'TIDAK_ADA')`,
 				[
 					user.id_pengguna,
 					data.id_rumah,
@@ -221,6 +222,16 @@ export default {
 					jumlahMalam,
 					totalHarga,
 				],
+			);
+
+			await activityLogService.create(
+				{
+					id_pengguna: user.id_pengguna,
+					aktivitas: "Mengajukan penyewaan rumah",
+					tabel_terkait: "sewa",
+					id_data: String(result.insertId),
+				},
+				connection,
 			);
 
 			await connection.commit();
@@ -245,70 +256,169 @@ export default {
 	},
 
 	async update(id: string, data: UpdateSewaInput, user: IUserToken) {
-		const sewa = await this.getById(id, user);
+		const connection = await pool.getConnection();
 
-		if (!sewa) {
-			return null;
-		}
+		try {
+			await connection.beginTransaction();
 
-		const statusSekarang = sewa.status_sewa;
-		const statusBaru = data.status_sewa;
+			let query = `
+        SELECT
+          s.id_sewa,
+          s.id_pengguna,
+          s.id_rumah,
+          s.status_sewa,
+          s.alasan_pembatalan
+        FROM sewa s
+        JOIN rumah r ON s.id_rumah = r.id_rumah
+        WHERE s.id_sewa = ?
+      `;
 
-		if (statusBaru === "DIBATALKAN") {
-			if (user.peran === "PENYEWA" && statusSekarang !== "MENUNGGU") {
-				throw new Error(
-					"Penyewa hanya dapat membatalkan transaksi yang masih menunggu",
-				);
+			const values: string[] = [id];
+
+			if (user.peran === "PEMILIK") {
+				query += " AND r.id_pengguna = ?";
+				values.push(user.id_pengguna);
 			}
 
-			if (user.peran === "PEMILIK" && statusSekarang !== "MENUNGGU") {
-				throw new Error(
-					"Pemilik hanya dapat menolak transaksi yang masih menunggu",
-				);
-			}
-
-			if (!data.alasan_pembatalan) {
-				throw new Error("Alasan pembatalan wajib diisi");
-			}
-		} else {
 			if (user.peran === "PENYEWA") {
-				throw new Error(
-					"Penyewa tidak memiliki akses untuk mengubah status transaksi",
-				);
+				query += " AND s.id_pengguna = ?";
+				values.push(user.id_pengguna);
 			}
 
-			if (
-				user.peran === "PEMILIK" &&
-				!(statusSekarang === "MENUNGGU" && statusBaru === "DISETUJUI") &&
-				!(statusSekarang === "DISETUJUI" && statusBaru === "BERLANGSUNG") &&
-				!(statusSekarang === "BERLANGSUNG" && statusBaru === "SELESAI")
-			) {
-				throw new Error("Perubahan status transaksi tidak diizinkan");
+			query += " FOR UPDATE";
+
+			const [rows] = await connection.execute<Sewa[]>(query, values);
+			const sewa = rows[0];
+
+			if (!sewa) {
+				await connection.rollback();
+				return null;
 			}
+
+			const statusSekarang = sewa.status_sewa;
+			const statusBaru = data.status_sewa;
+
+			if (statusBaru === "DIBATALKAN") {
+				if (user.peran === "PENYEWA" && statusSekarang !== "MENUNGGU") {
+					throw new Error(
+						"Penyewa hanya dapat membatalkan transaksi yang masih menunggu",
+					);
+				}
+
+				if (user.peran === "PEMILIK" && statusSekarang !== "MENUNGGU") {
+					throw new Error(
+						"Pemilik hanya dapat menolak transaksi yang masih menunggu",
+					);
+				}
+
+				if (!data.alasan_pembatalan) {
+					throw new Error("Alasan pembatalan wajib diisi");
+				}
+			} else {
+				if (user.peran === "PENYEWA") {
+					throw new Error(
+						"Penyewa tidak memiliki akses untuk mengubah status transaksi",
+					);
+				}
+
+				if (
+					user.peran === "PEMILIK" &&
+					!(
+						(statusSekarang === "MENUNGGU" && statusBaru === "DISETUJUI") ||
+						(statusSekarang === "DISETUJUI" && statusBaru === "BERLANGSUNG") ||
+						(statusSekarang === "BERLANGSUNG" && statusBaru === "SELESAI")
+					)
+				) {
+					throw new Error("Perubahan status transaksi tidak diizinkan");
+				}
+			}
+
+			const alasanPembatalan =
+				statusBaru === "DIBATALKAN"
+					? (data.alasan_pembatalan ?? null)
+					: sewa.alasan_pembatalan;
+
+			await connection.execute(
+				`UPDATE sewa
+         SET status_sewa = ?,
+             alasan_pembatalan = ?
+         WHERE id_sewa = ?`,
+				[statusBaru, alasanPembatalan, id],
+			);
+
+			const aktivitas =
+				statusBaru === "DISETUJUI"
+					? "Menyetujui penyewaan rumah"
+					: statusBaru === "BERLANGSUNG"
+						? "Memulai penyewaan rumah"
+						: statusBaru === "SELESAI"
+							? "Menyelesaikan penyewaan rumah"
+							: "Membatalkan penyewaan rumah";
+
+			await activityLogService.create(
+				{
+					id_pengguna: user.id_pengguna,
+					aktivitas,
+					tabel_terkait: "sewa",
+					id_data: id,
+				},
+				connection,
+			);
+
+			await connection.commit();
+
+			return this.getById(id, user);
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
 		}
-
-		await pool.execute(
-			`UPDATE sewa
-             SET status_sewa = ?,
-                 alasan_pembatalan = ?
-             WHERE id_sewa = ?`,
-			[
-				statusBaru,
-				statusBaru === "DIBATALKAN" ? (data.alasan_pembatalan ?? null) : null,
-				id,
-			],
-		);
-
-		return this.getById(id, user);
 	},
 
-	async delete(id: string) {
-		const [result] = await pool.execute<ResultSetHeader>(
-			`DELETE FROM sewa
-             WHERE id_sewa = ?`,
-			[id],
-		);
+	async delete(id: string, user: IUserToken) {
+		const connection = await pool.getConnection();
 
-		return result.affectedRows > 0;
+		try {
+			await connection.beginTransaction();
+
+			const [rows] = await connection.execute<RowDataPacket[]>(
+				`SELECT id_sewa
+         FROM sewa
+         WHERE id_sewa = ?
+         FOR UPDATE`,
+				[id],
+			);
+
+			if (rows.length === 0) {
+				await connection.rollback();
+				return false;
+			}
+
+			await connection.execute(
+				`DELETE FROM sewa
+         WHERE id_sewa = ?`,
+				[id],
+			);
+
+			await activityLogService.create(
+				{
+					id_pengguna: user.id_pengguna,
+					aktivitas: "Menghapus transaksi penyewaan",
+					tabel_terkait: "sewa",
+					id_data: id,
+				},
+				connection,
+			);
+
+			await connection.commit();
+
+			return true;
+		} catch (error) {
+			await connection.rollback();
+			throw error;
+		} finally {
+			connection.release();
+		}
 	},
 };

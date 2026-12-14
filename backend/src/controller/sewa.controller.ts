@@ -101,25 +101,18 @@ export default {
 
 	async deleteSewa(req: Request, res: Response) {
 		try {
-			const id = req.params.id;
+			const user = (req as IReqUser).user!;
+			const id = String(req.params.id);
 
-			if (typeof id !== "string") {
-				return response.error(res, new Error("ID sewa tidak valid"));
+			const result = await sewaService.delete(id, user);
+
+			if (!result) {
+				return response.notFound(res, "Sewa tidak ditemukan");
 			}
 
-			const deleted = await sewaService.delete(id);
-
-			if (!deleted) {
-				return response.notFound(res, "Transaksi sewa tidak ditemukan");
-			}
-
-			return response.success(
-				res,
-				null,
-				"Rental transaction successfully deleted",
-			);
+			return response.success(res, null, "Successfully deleted rental");
 		} catch (error) {
-			return response.error(res, error, "Failed to delete rental transaction");
+			return response.error(res, error);
 		}
 	},
 };
