@@ -53,24 +53,15 @@ CREATE USER 'test_pemilik' @'localhost' IDENTIFIED BY 'Pemilik123';
 CREATE USER 'test_penyewa' @'localhost' IDENTIFIED BY 'Penyewa123';
 -- Akun login
 CREATE USER 'auth_account' @'localhost' IDENTIFIED BY 'Auth123';
-GRANT SELECT (
-    id_pengguna,
-    surel,
-    kata_sandi,
-    peran
-)
-ON renthouse_db.pengguna
-TO 'auth_account'@'localhost';
+GRANT SELECT (id_pengguna, surel, kata_sandi, peran) ON renthouse_db.pengguna TO 'auth_account' @'localhost';
 -- Hubungkan akun dengan role
 GRANT 'admin' TO 'test_admin' @'localhost';
 GRANT 'pemilik' TO 'test_pemilik' @'localhost';
 GRANT 'penyewa' TO 'test_penyewa' @'localhost';
 -- default
-SET DEFAULT ROLE 'admin'
-TO 'test_admin'@'localhost';
-
-SET DEFAULT ROLE 'pemilik'
-TO 'test_pemilik'@'localhost';
-
-SET DEFAULT ROLE 'penyewa'
-TO 'test_penyewa'@'localhost';
+SET DEFAULT ROLE 'admin' TO 'test_admin' @'localhost';
+SET DEFAULT ROLE 'pemilik' TO 'test_pemilik' @'localhost';
+SET DEFAULT ROLE 'penyewa' TO 'test_penyewa' @'localhost';
+-- super admin
+GRANT RELOAD ON *.* TO 'renthouse_user' @'localhost';
+GRANT REPLICATION CLIENT ON *.* TO 'renthouse_user' @'localhost';
