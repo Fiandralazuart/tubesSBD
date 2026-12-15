@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-BASE=/home/junaexe/backup-renthouse
+BASE=/home/ #derictory
 FULL=$BASE/full
 BINLOG=$BASE/binlog
 LOG=$BASE/backup.log
