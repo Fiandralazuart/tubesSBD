@@ -1,6 +1,5 @@
-import pool from "../config/database";
 import { ExecuteValues, ResultSetHeader, RowDataPacket } from "mysql2";
-import { PoolConnection } from "mysql2/promise";
+import { Pool } from "mysql2/promise";
 import activityLogService from "./activityLog.service";
 
 export interface Pengguna {
@@ -25,7 +24,10 @@ interface PenggunaInput {
 const roleValid = ["ADMIN", "PEMILIK", "PENYEWA"];
 
 class PenggunaService {
-	async getAll(params: { search: string; page: number; limit: number }) {
+	async getAll(
+		params: { search: string; page: number; limit: number },
+		db: Pool,
+	) {
 		const { search, page, limit } = params;
 		const offset = (page - 1) * limit;
 
@@ -42,7 +44,7 @@ class PenggunaService {
 			? [searchValue, searchValue, searchValue, searchValue]
 			: [];
 
-		const [rows] = await pool.execute<RowDataPacket[]>(
+		const [rows] = await db.execute<RowDataPacket[]>(
 			`SELECT
                 id_pengguna,
                 nama,
@@ -58,7 +60,7 @@ class PenggunaService {
 			[...values, limit, offset],
 		);
 
-		const [countRows] = await pool.execute<RowDataPacket[]>(
+		const [countRows] = await db.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
              FROM pengguna
              ${where}`,
@@ -71,8 +73,8 @@ class PenggunaService {
 		};
 	}
 
-	async getById(id: string): Promise<Pengguna | null> {
-		const [rows] = await pool.execute<RowDataPacket[]>(
+	async getById(id: string, db: Pool): Promise<Pengguna | null> {
+		const [rows] = await db.execute<RowDataPacket[]>(
 			`SELECT
                 id_pengguna,
                 nama,
@@ -90,10 +92,10 @@ class PenggunaService {
 		return pengguna ? (pengguna as Pengguna) : null;
 	}
 
-	async create(data: PenggunaInput): Promise<string> {
+	async create(data: PenggunaInput, db: Pool,): Promise<string> {
 		this.validateInput(data);
 
-		const connection = await pool.getConnection();
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -126,7 +128,7 @@ class PenggunaService {
 					tabel_terkait: "pengguna",
 					id_data: id,
 				},
-				connection,
+				db
 			);
 
 			await connection.commit();
@@ -144,6 +146,7 @@ class PenggunaService {
 		id: string,
 		data: Partial<PenggunaInput>,
 		actorId: string,
+		db: Pool,
 	): Promise<boolean> {
 		const allowedFields = [
 			"nama",
@@ -178,7 +181,7 @@ class PenggunaService {
 			throw new Error("Format email tidak valid");
 		}
 
-		const connection = await pool.getConnection();
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -215,7 +218,7 @@ class PenggunaService {
 						tabel_terkait: "pengguna",
 						id_data: id,
 					},
-					connection,
+					db,
 				);
 			}
 
@@ -230,8 +233,8 @@ class PenggunaService {
 		}
 	}
 
-	async delete(id: string, actorId: string): Promise<boolean> {
-		const connection = await pool.getConnection();
+	async delete(id: string, actorId: string, db: Pool): Promise<boolean> {
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -265,7 +268,7 @@ class PenggunaService {
 						tabel_terkait: "pengguna",
 						id_data: id,
 					},
-					connection,
+					db,
 				);
 			}
 

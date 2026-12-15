@@ -4,7 +4,7 @@ import response from "../utils/response";
 import { IReqUser } from "../utils/interface";
 
 export default {
-	async getAllSewa(req: Request, res: Response) {
+	async getAllSewa(req: IReqUser, res: Response) {
 		try {
 			const user = (req as IReqUser).user!;
 
@@ -14,11 +14,15 @@ export default {
 			const search =
 				typeof req.query.search === "string" ? req.query.search.trim() : "";
 
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
+
 			const result = await sewaService.getAll(user, {
 				search,
 				page,
 				limit,
-			});
+			}, req.db);
 
 			return response.success(
 				res,
@@ -38,16 +42,19 @@ export default {
 		}
 	},
 
-	async getSewaById(req: Request, res: Response) {
+	async getSewaById(req: IReqUser, res: Response) {
 		try {
 			const id = req.params.id;
 
 			if (typeof id !== "string") {
 				return response.error(res, new Error("ID sewa tidak valid"));
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
 			const user = (req as IReqUser).user!;
-			const sewa = await sewaService.getById(id, user);
+			const sewa = await sewaService.getById(id, user, req.db);
 
 			if (!sewa) {
 				return response.notFound(res, "Transaksi sewa tidak ditemukan");
@@ -59,31 +66,37 @@ export default {
 		}
 	},
 
-	async createSewa(req: Request, res: Response) {
+	async createSewa(req: IReqUser, res: Response) {
 		try {
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 			const user = (req as IReqUser).user!;
-			const sewa = await sewaService.create(req.body, user);
+			const sewa = await sewaService.create(req.body, user, req.db);
 
 			return response.created(
 				res,
 				sewa,
-				"Rental transaction successfully created",
+				"Rental transaction successfully created"
 			);
 		} catch (error) {
 			return response.error(res, error, "Failed to create rental transaction");
 		}
 	},
 
-	async updateSewa(req: Request, res: Response) {
+	async updateSewa(req: IReqUser, res: Response) {
 		try {
 			const id = req.params.id;
 
 			if (typeof id !== "string") {
 				return response.error(res, new Error("ID sewa tidak valid"));
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
 			const user = (req as IReqUser).user!;
-			const sewa = await sewaService.update(id, req.body, user);
+			const sewa = await sewaService.update(id, req.body, user, req.db);
 
 			if (!sewa) {
 				return response.notFound(res, "Transaksi sewa tidak ditemukan");
@@ -99,12 +112,15 @@ export default {
 		}
 	},
 
-	async deleteSewa(req: Request, res: Response) {
+	async deleteSewa(req: IReqUser, res: Response) {
 		try {
 			const user = (req as IReqUser).user!;
 			const id = String(req.params.id);
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
-			const result = await sewaService.delete(id, user);
+			const result = await sewaService.delete(id, user, req.db);
 
 			if (!result) {
 				return response.notFound(res, "Sewa tidak ditemukan");

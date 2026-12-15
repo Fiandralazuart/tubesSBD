@@ -1,7 +1,7 @@
 import { RowDataPacket } from "mysql2";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import pool from "../config/database";
+import { authPool } from "../config/database";
 import { JWT_SECRET } from "../utils/env";
 
 interface LoginInput {
@@ -21,7 +21,7 @@ export default {
 	async login(data: LoginInput) {
 		const { surel, kata_sandi } = data;
 
-		const [rows] = await pool.execute<PenggunaLogin[]>(
+		const [rows] = await authPool.execute<PenggunaLogin[]>(
 			`SELECT id_pengguna, nama, surel, kata_sandi, peran
              FROM pengguna
              WHERE surel = ?

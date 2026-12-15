@@ -1,20 +1,28 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import activityLogService from "../services/activityLog.service";
 import response from "../utils/response";
 import { activityLogIdSchema } from "../validations/activityLog.validation";
+import { IReqUser } from "../utils/interface";
 
 export default {
-	async getAllActivityLog(req: Request, res: Response) {
+	async getAllActivityLog(req: IReqUser, res: Response) {
 		try {
 			const page = Math.max(1, Number(req.query.page) || 1);
 			const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
 			const search = String(req.query.search || "").trim();
 
-			const result = await activityLogService.getAll({
-				search,
-				page,
-				limit,
-			});
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
+
+			const result = await activityLogService.getAll(
+				{
+					search,
+					page,
+					limit,
+				},
+				req.db,
+			);
 
 			return response.success(
 				res,
@@ -34,15 +42,21 @@ export default {
 		}
 	},
 
-	async getActivityLogById(req: Request, res: Response) {
+	async getActivityLogById(req: IReqUser, res: Response) {
 		try {
 			const validation = activityLogIdSchema.safeParse(req.params);
 
 			if (!validation.success) {
 				return response.error(res, validation.error, "Invalid activity log ID");
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
-			const result = await activityLogService.getById(validation.data.id);
+			const result = await activityLogService.getById(
+				validation.data.id,
+				req.db,
+			);
 
 			if (!result) {
 				return response.notFound(res, "Activity log not found");

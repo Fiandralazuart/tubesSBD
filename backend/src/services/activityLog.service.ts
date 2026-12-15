@@ -1,6 +1,5 @@
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { Pool, PoolConnection } from "mysql2/promise";
-import pool from "../config/database";
 import { CreateActivityLogInput } from "../validations/activityLog.validation";
 
 type DatabaseExecutor = {
@@ -10,9 +9,9 @@ type DatabaseExecutor = {
 export default {
 	async create(
 		data: CreateActivityLogInput,
-		executor: DatabaseExecutor = pool,
+		db: Pool
 	) {
-		const [result] = await executor.execute<ResultSetHeader>(
+		const [result] = await db.execute<ResultSetHeader>(
 			`INSERT INTO log_aktivitas
        (id_pengguna, aktivitas, tabel_terkait, id_data)
        VALUES (?, ?, ?, ?)`,
@@ -30,7 +29,7 @@ export default {
 		};
 	},
 
-	async getAll(params: { search: string; page: number; limit: number }) {
+	async getAll(params: { search: string; page: number; limit: number }, db: Pool) {
 		const { search, page, limit } = params;
 		const offset = (page - 1) * limit;
 
@@ -43,7 +42,7 @@ export default {
 		const searchValue = `%${search}%`;
 		const values = search ? [searchValue, searchValue, searchValue] : [];
 
-		const [rows] = await pool.execute<RowDataPacket[]>(
+		const [rows] = await db.execute<RowDataPacket[]>(
 			`SELECT
          a.id_log,
          a.id_pengguna,
@@ -61,7 +60,7 @@ export default {
 			[...values, limit, offset],
 		);
 
-		const [countRows] = await pool.execute<RowDataPacket[]>(
+		const [countRows] = await db.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
        FROM log_aktivitas a
        LEFT JOIN pengguna p
@@ -76,8 +75,8 @@ export default {
 		};
 	},
 
-	async getById(id: string) {
-		const [rows] = await pool.execute<RowDataPacket[]>(
+	async getById(id: string, db: Pool) {
+		const [rows] = await db.execute<RowDataPacket[]>(
 			`SELECT
          a.id_log,
          a.id_pengguna,

@@ -1,11 +1,11 @@
 import { RowDataPacket, ResultSetHeader } from "mysql2";
-import pool from "../config/database";
 import {
 	CreateRumahInput,
 	UpdateRumahInput,
 } from "../validations/rumah.validation";
 import { IUserToken } from "../utils/interface";
 import activityLogService from "./activityLog.service";
+import { Pool } from "mysql2/promise";
 
 interface Rumah extends RowDataPacket {
 	id_rumah: string;
@@ -27,6 +27,7 @@ export default {
 			page: number;
 			limit: number;
 		},
+		db: Pool,
 	) {
 		const { search, page, limit } = params;
 		const offset = (page - 1) * limit;
@@ -54,7 +55,7 @@ export default {
 
 		const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
-		const [rows] = await pool.execute<Rumah[]>(
+		const [rows] = await db.execute<Rumah[]>(
 			`SELECT *
        FROM rumah
        ${where}
@@ -63,7 +64,7 @@ export default {
 			[...values, limit, offset],
 		);
 
-		const [countRows] = await pool.execute<RowDataPacket[]>(
+		const [countRows] = await db.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
        FROM rumah
        ${where}`,
@@ -76,7 +77,7 @@ export default {
 		};
 	},
 
-	async getById(id: string, user: IUserToken) {
+	async getById(id: string, user: IUserToken, db: Pool) {
 		let query = `
       SELECT *
       FROM rumah
@@ -92,12 +93,12 @@ export default {
 			query += " AND status_publikasi = TRUE";
 		}
 
-		const [rows] = await pool.execute<Rumah[]>(query, values);
+		const [rows] = await db.execute<Rumah[]>(query, values);
 
 		return rows[0] ?? null;
 	},
 
-	async create(data: CreateRumahInput, user: IUserToken) {
+	async create(data: CreateRumahInput, user: IUserToken, db: Pool) {
 		const idPengguna =
 			user.peran === "ADMIN" ? data.id_pengguna : user.id_pengguna;
 
@@ -105,7 +106,7 @@ export default {
 			throw new Error("ID pemilik rumah wajib diisi");
 		}
 
-		const connection = await pool.getConnection();
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -154,15 +155,19 @@ export default {
 					tabel_terkait: "rumah",
 					id_data: String(result.insertId),
 				},
-				connection,
+				db,
 			);
 
 			await connection.commit();
 
-			return this.getById(String(result.insertId), {
-				id_pengguna: idPengguna,
-				peran: "ADMIN",
-			});
+			return this.getById(
+				String(result.insertId),
+				{
+					id_pengguna: idPengguna,
+					peran: "ADMIN",
+				},
+				db,
+			);
 		} catch (error) {
 			await connection.rollback();
 			throw error;
@@ -171,8 +176,8 @@ export default {
 		}
 	},
 
-	async update(id: string, data: UpdateRumahInput, user: IUserToken) {
-		const connection = await pool.getConnection();
+	async update(id: string, data: UpdateRumahInput, user: IUserToken, db: Pool) {
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -238,16 +243,20 @@ export default {
 						tabel_terkait: "rumah",
 						id_data: id,
 					},
-					connection,
+					db,
 				);
 			}
 
 			await connection.commit();
 
-			return this.getById(id, {
-				id_pengguna: rumah.id_pengguna,
-				peran: "ADMIN",
-			});
+			return this.getById(
+				id,
+				{
+					id_pengguna: rumah.id_pengguna,
+					peran: "ADMIN",
+				},
+				db,
+			);
 		} catch (error) {
 			await connection.rollback();
 			throw error;
@@ -256,8 +265,8 @@ export default {
 		}
 	},
 
-	async delete(id: string, user: IUserToken) {
-		const connection = await pool.getConnection();
+	async delete(id: string, user: IUserToken, db: Pool) {
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -297,7 +306,7 @@ export default {
 					tabel_terkait: "rumah",
 					id_data: id,
 				},
-				connection,
+				db
 			);
 
 			await connection.commit();

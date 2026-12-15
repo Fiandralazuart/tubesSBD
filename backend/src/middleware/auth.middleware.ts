@@ -3,6 +3,7 @@ import { Response, NextFunction, RequestHandler } from "express";
 import response from "../utils/response";
 import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../utils/env";
+import { getDatabaseByRole } from "../config/roleDatabase";
 
 export const getUserData = (token: string): IUserToken => {
 	return jwt.verify(token, JWT_SECRET) as IUserToken;
@@ -28,11 +29,16 @@ const authMiddleware: RequestHandler = (
 	try {
 		const user = getUserData(token);
 
-		(req as IReqUser).user = user;
+		const reqUser = req as IReqUser;
+
+		reqUser.user = user;
+		reqUser.db = getDatabaseByRole(user.peran);
 
 		next();
 	} catch (error) {
-		return response.unauthorized(res, "Invalid or expired token");
+		console.error("Authentication error:", error);
+
+		return response.unauthorized(res, "Invalid token or database role");
 	}
 };
 

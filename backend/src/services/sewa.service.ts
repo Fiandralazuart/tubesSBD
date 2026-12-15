@@ -1,11 +1,11 @@
 import { RowDataPacket, ResultSetHeader } from "mysql2";
-import pool from "../config/database";
 import { IUserToken } from "../utils/interface";
 import {
 	CreateSewaInput,
 	UpdateSewaInput,
 } from "../validations/sewa.validation";
 import activityLogService from "./activityLog.service";
+import { Pool } from "mysql2/promise";
 
 interface Rumah extends RowDataPacket {
 	id_rumah: string;
@@ -32,6 +32,7 @@ export default {
 			page: number;
 			limit: number;
 		},
+		db: Pool
 	) {
 		const { search, page, limit } = params;
 		const offset = (page - 1) * limit;
@@ -65,7 +66,7 @@ export default {
 
 		const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
-		const [rows] = await pool.execute<RowDataPacket[]>(
+		const [rows] = await db.execute<RowDataPacket[]>(
 			`SELECT
          s.id_sewa,
          s.id_pengguna,
@@ -91,7 +92,7 @@ export default {
 			[...values, limit, offset],
 		);
 
-		const [countRows] = await pool.execute<RowDataPacket[]>(
+		const [countRows] = await db.execute<RowDataPacket[]>(
 			`SELECT COUNT(*) AS totalData
        FROM sewa s
        JOIN rumah r ON s.id_rumah = r.id_rumah
@@ -106,7 +107,7 @@ export default {
 		};
 	},
 
-	async getById(id: string, user: IUserToken) {
+	async getById(id: string, user: IUserToken, db: Pool) {
 		let query = `
       SELECT
         s.*,
@@ -132,17 +133,17 @@ export default {
 			values.push(user.id_pengguna);
 		}
 
-		const [rows] = await pool.execute<RowDataPacket[]>(query, values);
+		const [rows] = await db.execute<RowDataPacket[]>(query, values);
 
 		return rows[0] ?? null;
 	},
 
-	async create(data: CreateSewaInput, user: IUserToken) {
+	async create(data: CreateSewaInput, user: IUserToken, db: Pool) {
 		if (user.peran !== "PENYEWA") {
 			throw new Error("Hanya penyewa yang dapat membuat transaksi sewa");
 		}
 
-		const connection = await pool.getConnection();
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -231,7 +232,7 @@ export default {
 					tabel_terkait: "sewa",
 					id_data: String(result.insertId),
 				},
-				connection,
+				db,
 			);
 
 			await connection.commit();
@@ -255,8 +256,8 @@ export default {
 		}
 	},
 
-	async update(id: string, data: UpdateSewaInput, user: IUserToken) {
-		const connection = await pool.getConnection();
+	async update(id: string, data: UpdateSewaInput, user: IUserToken, db: Pool) {
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -362,12 +363,12 @@ export default {
 					tabel_terkait: "sewa",
 					id_data: id,
 				},
-				connection,
+				db,
 			);
 
 			await connection.commit();
 
-			return this.getById(id, user);
+			return this.getById(id, user, db);
 		} catch (error) {
 			await connection.rollback();
 			throw error;
@@ -376,8 +377,8 @@ export default {
 		}
 	},
 
-	async delete(id: string, user: IUserToken) {
-		const connection = await pool.getConnection();
+	async delete(id: string, user: IUserToken, db: Pool) {
+		const connection = await db.getConnection();
 
 		try {
 			await connection.beginTransaction();
@@ -408,7 +409,7 @@ export default {
 					tabel_terkait: "sewa",
 					id_data: id,
 				},
-				connection,
+				db,
 			);
 
 			await connection.commit();

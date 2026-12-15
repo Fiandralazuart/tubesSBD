@@ -4,7 +4,7 @@ import response from "../utils/response";
 import { IReqUser } from "../utils/interface";
 
 export default {
-	async getAllRumah(req: Request, res: Response) {
+	async getAllRumah(req: IReqUser, res: Response) {
 		try {
 			const user = (req as IReqUser).user!;
 
@@ -14,11 +14,19 @@ export default {
 			const search =
 				typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-			const result = await rumahService.getAll(user, {
-				search,
-				page,
-				limit,
-			});
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
+
+			const result = await rumahService.getAll(
+				user,
+				{
+					search,
+					page,
+					limit,
+				},
+				req.db,
+			);
 
 			return response.success(
 				res,
@@ -38,16 +46,19 @@ export default {
 		}
 	},
 
-	async getRumahById(req: Request, res: Response) {
+	async getRumahById(req: IReqUser, res: Response) {
 		try {
 			const id = req.params.id;
 
 			if (typeof id !== "string") {
 				return response.error(res, new Error("ID rumah tidak valid"));
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
 			const user = (req as IReqUser).user!;
-			const rumah = await rumahService.getById(id, user);
+			const rumah = await rumahService.getById(id, user, req.db);
 
 			if (!rumah) {
 				return response.notFound(res, "Rumah tidak ditemukan");
@@ -59,10 +70,13 @@ export default {
 		}
 	},
 
-	async createRumah(req: Request, res: Response) {
+	async createRumah(req: IReqUser, res: Response) {
 		try {
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 			const user = (req as IReqUser).user!;
-			const rumah = await rumahService.create(req.body, user);
+			const rumah = await rumahService.create(req.body, user, req.db);
 
 			return response.created(res, rumah, "Rumah berhasil dibuat");
 		} catch (error) {
@@ -70,8 +84,11 @@ export default {
 		}
 	},
 
-	async updateRumah(req: Request, res: Response) {
+	async updateRumah(req: IReqUser, res: Response) {
 		try {
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 			const id = req.params.id;
 
 			if (typeof id !== "string") {
@@ -79,7 +96,7 @@ export default {
 			}
 
 			const user = (req as IReqUser).user!;
-			const rumah = await rumahService.update(id, req.body, user);
+			const rumah = await rumahService.update(id, req.body, user, req.db);
 
 			if (!rumah) {
 				return response.notFound(res, "Rumah tidak ditemukan");
@@ -91,16 +108,19 @@ export default {
 		}
 	},
 
-	async deleteRumah(req: Request, res: Response) {
+	async deleteRumah(req: IReqUser, res: Response) {
 		try {
 			const id = req.params.id;
 
 			if (typeof id !== "string") {
 				return response.error(res, new Error("ID rumah tidak valid"));
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
 			const user = (req as IReqUser).user!;
-			const deleted = await rumahService.delete(id, user);
+			const deleted = await rumahService.delete(id, user, req.db);
 
 			if (!deleted) {
 				return response.notFound(res, "Rumah tidak ditemukan");

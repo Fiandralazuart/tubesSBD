@@ -51,6 +51,16 @@ CREATE USER 'test_admin' @'localhost' IDENTIFIED BY 'Admin123';
 CREATE USER 'test_pemilik' @'localhost' IDENTIFIED BY 'Pemilik123';
 -- Akun pengujian PENYEWA
 CREATE USER 'test_penyewa' @'localhost' IDENTIFIED BY 'Penyewa123';
+-- Akun login
+CREATE USER 'auth_account' @'localhost' IDENTIFIED BY 'Auth123';
+GRANT SELECT (
+    id_pengguna,
+    surel,
+    kata_sandi,
+    peran
+)
+ON renthouse_db.pengguna
+TO 'auth_account'@'localhost';
 -- Hubungkan akun dengan role
 GRANT 'admin' TO 'test_admin' @'localhost';
 GRANT 'pemilik' TO 'test_pemilik' @'localhost';

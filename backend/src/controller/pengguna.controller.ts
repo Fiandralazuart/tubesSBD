@@ -4,7 +4,7 @@ import response from "../utils/response";
 import { IReqUser } from "../utils/interface";
 
 export default {
-	async getAllPengguna(req: Request, res: Response) {
+	async getAllPengguna(req: IReqUser, res: Response) {
 		try {
 			const page = Math.max(1, Number(req.query.page) || 1);
 			const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
@@ -12,11 +12,18 @@ export default {
 			const search =
 				typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-			const result = await penggunaService.getAll({
-				search,
-				page,
-				limit,
-			});
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
+
+			const result = await penggunaService.getAll(
+				{
+					search,
+					page,
+					limit,
+				},
+				req.db,
+			);
 
 			return response.success(
 				res,
@@ -36,7 +43,7 @@ export default {
 		}
 	},
 
-	async getPenggunaById(req: Request, res: Response) {
+	async getPenggunaById(req: IReqUser, res: Response) {
 		try {
 			const { id } = req.params;
 
@@ -44,7 +51,11 @@ export default {
 				return response.badRequest(res, "ID pengguna tidak valid");
 			}
 
-			const pengguna = await penggunaService.getById(id);
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
+
+			const pengguna = await penggunaService.getById(id, req.db);
 
 			if (!pengguna) {
 				return response.notFound(res, "Pengguna tidak ditemukan");
@@ -60,9 +71,12 @@ export default {
 		}
 	},
 
-	async createPengguna(req: Request, res: Response) {
+	async createPengguna(req: IReqUser, res: Response) {
 		try {
-			const pengguna = await penggunaService.create(req.body);
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
+			const pengguna = await penggunaService.create(req.body, req.db);
 
 			return response.created(res, pengguna, "Pengguna berhasil dibuat");
 		} catch (error) {
@@ -77,11 +91,15 @@ export default {
 			if (typeof id !== "string") {
 				return response.badRequest(res, "ID pengguna tidak valid");
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
 			const result = await penggunaService.update(
 				id,
 				req.body,
 				req.user!.id_pengguna,
+				req.db,
 			);
 
 			return response.success(res, result, "Pengguna berhasil diperbarui");
@@ -97,8 +115,15 @@ export default {
 			if (typeof id !== "string") {
 				return response.badRequest(res, "ID pengguna tidak valid");
 			}
+			if (!req.db) {
+				return response.error(res, null, "Database connection unavailable");
+			}
 
-			const result = await penggunaService.delete(id, req.user!.id_pengguna);
+			const result = await penggunaService.delete(
+				id,
+				req.user!.id_pengguna,
+				req.db,
+			);
 
 			return response.success(res, result, "Pengguna berhasil dihapus");
 		} catch (error) {
