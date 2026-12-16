@@ -5,12 +5,7 @@ export const COLUMN_USER: Column<User>[] = [
 	{
 		key: "name",
 		title: "USER",
-		className: "w-[30%] text-start",
-	},
-	{
-		key: "email",
-		title: "EMAIL",
-		className: "text-start",
+		className: "w-[45%] text-start",
 	},
 	{
 		key: "role",

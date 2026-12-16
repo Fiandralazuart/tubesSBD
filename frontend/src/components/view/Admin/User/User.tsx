@@ -46,15 +46,12 @@ const UsersView = () => {
 
 						<div className="min-w-0">
 							<p className="font-medium text-slate-900">{user.name}</p>
-							<p className="truncate text-xs text-muted-foreground">
+							<p className="truncate text-sm text-muted-foreground">
 								{user.email}
 							</p>
 						</div>
 					</div>
 				);
-
-			case "email":
-				return <div className="text-sm text-slate-600">{user.email}</div>;
 
 			case "role": {
 				const roleStyle = {
@@ -125,15 +122,28 @@ const UsersView = () => {
 
 	return (
 		<>
+			<section className="mb-8 sm:mb-10">
+				<p className="text-xs font-bold tracking-[0.16em] text-blue-700 sm:text-sm">
+					ADMIN WORKSPACE <span className="mx-1 text-slate-400">/</span>{" "}
+					USER MANAGEMENT
+				</p>
+				<h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
+					Users
+				</h1>
+				<p className="mt-3 max-w-2xl text-base text-slate-500 sm:text-lg">
+					Manage user accounts, roles, and access across RentHouse.
+				</p>
+			</section>
+
 			<DataTable
-				title="User Management"
-				description="Manage accounts, access levels, and user information across Renthouse."
+				title="User directory"
+				description="Browse and manage the accounts registered on RentHouse."
 				data={dataUser ?? []}
 				columns={COLUMN_USER}
 				renderCell={renderCell}
 				loading={isLoadingUser}
 				search={search}
-				searchPlaceholder="Search users..."
+				searchPlaceholder="Search by name or email..."
 				onSearch={(value) =>
 					debounce(() => {
 						updateQuery({
@@ -142,7 +152,7 @@ const UsersView = () => {
 						});
 					}, 500)
 				}
-				addLabel="Add User"
+				addLabel="Add user"
 				onAdd={() => setOpenAddUser(true)}
 				totalData={meta?.totalData}
 				page={meta?.page}
