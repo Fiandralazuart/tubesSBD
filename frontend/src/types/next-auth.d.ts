@@ -1,48 +1,27 @@
-import { DefaultSession, DefaultUser } from "next-auth";
-import { DefaultJWT } from "next-auth/jwt";
+import NextAuth, { DefaultSession } from "next-auth";
 
-interface ILogin {
-	email: string;
-	password: string;
-}
-
-interface IRegister {
-	name: string;
-	email: string;
-	phone: string;
-	password: string;
-	confirmPassword: string;
-}
-
-interface IActivation {
-	activationCode: string;
-}
-
-interface Role {
-	id: number;
-	name: string;
-	description: string;
-	createdAt: string;
-	updatedAt: string;
-}
+type UserRole = "ADMIN" | "PEMILIK" | "PENYEWA";
 
 declare module "next-auth" {
-	interface User extends DefaultUser {
+	interface User {
 		id: string;
-		role?: Role;
-		accessToken?: string;
+		role: UserRole;
+		accessToken: string;
 	}
 
-	interface Session extends DefaultSession {
-		user: User;
-		accessToken?: string;
+	interface Session {
+		user: {
+			id: string;
+			role: UserRole;
+			accessToken: string;
+		} & DefaultSession["user"];
 	}
 }
 
 declare module "next-auth/jwt" {
-	interface JWT extends DefaultJWT {
-		user?: User;
+	interface JWT {
+		id?: string;
+		role?: UserRole;
+		accessToken?: string;
 	}
 }
-
-export { ILogin, IRegister, IActivation };

@@ -36,7 +36,7 @@ const DashboardLayout = ({
 	const [isOpen, setIsOpen] = useState(false);
 	const { data: session, status: sessionStatus } = useSession();
 
-	const role = session?.user?.role?.name?.toUpperCase() as
+	const role = session?.user?.role?.toUpperCase() as
 		| keyof typeof sidebarMap
 		| undefined;
 

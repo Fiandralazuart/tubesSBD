@@ -22,7 +22,7 @@ export default function DashboardLayoutSidebar({
 	const { data: session } = useSession();
 
 	const userName = session?.user?.name || "Pengguna";
-	const userRole = session?.user?.role?.name;
+	const userRole = session?.user?.role;
 
 	const initials = userName
 		.split(" ")
@@ -156,7 +156,7 @@ export default function DashboardLayoutSidebar({
 				<button
 					onClick={() =>
 						signOut({
-							callbackUrl: "/login",
+							callbackUrl: "/auth/login",
 						})
 					}
 					className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-md font-medium text-slate-300 transition hover:bg-slate-800 hover:text-red-400"

@@ -1,0 +1,181 @@
+"use client";
+
+import { MoreHorizontal } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { Badge } from "@/components/ui/badge";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import DataTable from "@/src/components/common/DataTable";
+import { COLUMN_USER } from "./User.constant";
+import useDebounce from "@/src/components/hooks/useDebounce";
+import useQueryParams from "@/src/components/hooks/useQueryParams";
+import useUser from "./useUser";
+import { User } from "@/src/types/user";
+
+const UsersView = () => {
+	const { dataUser, meta, refetchUser, isLoadingUser } = useUser();
+
+	const { search, limit, updateQuery } = useQueryParams();
+
+	const debounce = useDebounce();
+	const router = useRouter();
+
+	const [openAddUser, setOpenAddUser] = useState(false);
+	const [openDeleteUser, setOpenDeleteUser] = useState(false);
+	const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+	const renderCell = (user: User, key: keyof User | "actions") => {
+		switch (key) {
+			case "name":
+				return (
+					<div className="flex items-center gap-3">
+						<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-600">
+							{user.name
+								.split(" ")
+								.slice(0, 2)
+								.map((word) => word[0])
+								.join("")
+								.toUpperCase()}
+						</div>
+
+						<div className="min-w-0">
+							<p className="font-medium text-slate-900">{user.name}</p>
+							<p className="truncate text-xs text-muted-foreground">
+								{user.email}
+							</p>
+						</div>
+					</div>
+				);
+
+			case "email":
+				return <div className="text-sm text-slate-600">{user.email}</div>;
+
+			case "role": {
+				const roleStyle = {
+					ADMIN: "border-violet-200 bg-violet-50 text-violet-700",
+					PEMILIK: "border-blue-200 bg-blue-50 text-blue-700",
+					PENYEWA: "border-slate-200 bg-slate-50 text-slate-700",
+				};
+
+				const roleLabel = {
+					ADMIN: "Admin",
+					PEMILIK: "Pemilik",
+					PENYEWA: "Penyewa",
+				};
+
+				return (
+					<div className="text-center">
+						<Badge variant="outline" className={roleStyle[user.role]}>
+							{roleLabel[user.role]}
+						</Badge>
+					</div>
+				);
+			}
+
+			case "createdAt":
+				return (
+					<div className="text-sm text-slate-500">
+						{new Date(user.createdAt).toLocaleDateString("id-ID", {
+							day: "2-digit",
+							month: "short",
+							year: "numeric",
+						})}
+					</div>
+				);
+
+			case "actions":
+				return (
+					<div className="flex justify-center">
+						<DropdownMenu>
+							<DropdownMenuTrigger className="inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground">
+								<MoreHorizontal className="h-4 w-4" />
+							</DropdownMenuTrigger>
+
+							<DropdownMenuContent align="end">
+								<DropdownMenuItem
+									onClick={() => router.push(`/admin/users/${user.id}`)}
+								>
+									Edit
+								</DropdownMenuItem>
+
+								<DropdownMenuItem
+									onClick={() => {
+										setSelectedUser(user);
+										setOpenDeleteUser(true);
+									}}
+									className="text-red-600"
+								>
+									Delete
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</div>
+				);
+
+			default:
+				return String(user[key] ?? "-");
+		}
+	};
+
+	return (
+		<>
+			<DataTable
+				title="User Management"
+				description="Manage accounts, access levels, and user information across Renthouse."
+				data={dataUser ?? []}
+				columns={COLUMN_USER}
+				renderCell={renderCell}
+				loading={isLoadingUser}
+				search={search}
+				searchPlaceholder="Search users..."
+				onSearch={(value) =>
+					debounce(() => {
+						updateQuery({
+							search: value,
+							page: 1,
+						});
+					}, 500)
+				}
+				addLabel="Add User"
+				onAdd={() => setOpenAddUser(true)}
+				totalData={meta?.totalData}
+				page={meta?.page}
+				totalPage={meta?.totalPage}
+				limit={limit}
+				onLimitChange={(value) =>
+					updateQuery({
+						limit: value,
+						page: 1,
+					})
+				}
+				onPageChange={(page) =>
+					updateQuery({
+						page,
+					})
+				}
+			/>
+
+			{/* <AddUserModal
+				open={openAddUser}
+				onOpenChange={setOpenAddUser}
+				refetchUser={refetchUser}
+			/>
+
+			<DeleteUserModal
+				open={openDeleteUser}
+				onOpenChange={setOpenDeleteUser}
+				refetchUser={refetchUser}
+				id={selectedUser?.id_pengguna ?? ""}
+				name={selectedUser?.nama ?? ""}
+			/> */}
+		</>
+	);
+};
+
+export default UsersView;
