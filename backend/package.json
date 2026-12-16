@@ -4,12 +4,14 @@
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"dev": "tsx watch src/server.ts",
-		"db:schema": "tsx database/script/schema.ts",
-		"db:seed": "tsx database/script/seed.ts",
-		"db:setup": "npm run db:schema && npm run db:seed",
-		"build": "tsc",
-		"start": "node dist/src/server.js"
+	"dev": "tsx watch src/server.ts",
+	"db:schema": "tsx database/script/schema.ts",
+	"db:seed": "tsx database/script/seed.ts",
+	"db:setup": "npm run db:schema && npm run db:seed",
+	"build": "tsc",
+	"start": "node dist/src/server.js",
+	"backup:full": "tsx database/backup/backup.ts full",
+	"backup:binlog": "tsx database/backup/backup.ts binlog"
 	},
 	"keywords": [],
 	"author": "",
