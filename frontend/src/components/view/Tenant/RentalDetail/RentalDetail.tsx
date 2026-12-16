@@ -174,7 +174,7 @@ const RentalDetailView = ({ id }: Props) => {
 						{rental.code}
 					</p>
 
-					<h1 className="mt-2 font-(family-name:--font-manrope) text-3xl font-extrabold tracking-tight text-slate-900">
+					<h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
 						{rental.propertyName}
 					</h1>
 
@@ -204,7 +204,7 @@ const RentalDetailView = ({ id }: Props) => {
 				<div className="space-y-6">
 					{/* PROGRESS */}
 					<section className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8">
-						<h2 className="font-(family-name:--font-manrope) text-lg font-extrabold text-slate-900">
+						<h2 className="text-lg font-extrabold text-slate-900">
 							Rental progress
 						</h2>
 
@@ -270,7 +270,7 @@ const RentalDetailView = ({ id }: Props) => {
 
 					{/* DETAILS */}
 					<section className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8">
-						<h2 className="font-(family-name:--font-manrope) text-lg font-extrabold text-slate-900">
+						<h2 className="text-lg font-extrabold text-slate-900">
 							Rental details
 						</h2>
 
@@ -312,7 +312,7 @@ const RentalDetailView = ({ id }: Props) => {
 
 				{/* SUMMARY */}
 				<aside className="h-fit rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8">
-					<h2 className="font-(family-name:--font-manrope) text-lg font-extrabold text-slate-900">
+					<h2 className="text-lg font-extrabold text-slate-900">
 						Payment summary
 					</h2>
 

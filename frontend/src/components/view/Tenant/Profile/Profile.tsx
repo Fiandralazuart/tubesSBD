@@ -125,7 +125,7 @@ const ProfileView = () => {
 								</div>
 
 								<div>
-									<h2 className="font-(family-name:--font-manrope) text-xl font-extrabold text-slate-900">
+									<h2 className="text-xl font-extrabold text-slate-900">
 										{userName}
 									</h2>
 									<p className="mt-0.5 text-sm text-slate-500">Tenant</p>
@@ -270,7 +270,7 @@ const ProfileView = () => {
 
 					{tab === "security" && (
 						<form onSubmit={handleChangePassword} noValidate>
-							<h2 className="font-(family-name:--font-manrope) text-xl font-extrabold text-slate-900">
+							<h2 className="text-xl font-extrabold text-slate-900">
 								Password &amp; security
 							</h2>
 

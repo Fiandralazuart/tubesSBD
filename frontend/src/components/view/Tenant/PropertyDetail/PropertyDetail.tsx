@@ -152,13 +152,13 @@ const PropertyDetailView = ({ id }: Props) => {
 							{PROPERTY_TYPE_LABEL[property.type]}
 						</p>
 
-						<h1 className="mt-2 font-(family-name:--font-manrope) text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+						<h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
 							{property.name}
 						</h1>
 
 						<p className="mt-3 flex items-center gap-2 text-slate-500">
-							<MapPin size={18} className="text-slate-400" />
-							{property.city}
+							<MapPin size={18} className="shrink-0 text-slate-400" />
+							{property.address}, {property.city}
 						</p>
 					</div>
 
@@ -181,20 +181,7 @@ const PropertyDetailView = ({ id }: Props) => {
 					</div>
 
 					<section className="rounded-2xl border border-slate-200/80 bg-white p-6">
-						<h2 className="font-(family-name:--font-manrope) text-lg font-extrabold text-slate-900">
-							Location
-						</h2>
-
-						<p className="mt-3 flex items-start gap-2 text-[15px] leading-7 text-slate-600">
-							<MapPin size={18} className="mt-1 shrink-0 text-slate-400" />
-							<span>
-								{property.address}, {property.city}
-							</span>
-						</p>
-					</section>
-
-					<section className="rounded-2xl border border-slate-200/80 bg-white p-6">
-						<h2 className="font-(family-name:--font-manrope) text-lg font-extrabold text-slate-900">
+						<h2 className="text-lg font-extrabold text-slate-900">
 							Rental information
 						</h2>
 
@@ -227,7 +214,7 @@ const PropertyDetailView = ({ id }: Props) => {
 				{/* RIGHT: BOOKING */}
 				<aside className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] lg:sticky lg:top-6">
 					<p>
-						<span className="font-(family-name:--font-manrope) text-3xl font-extrabold text-slate-900">
+						<span className="text-3xl font-extrabold text-slate-900">
 							{formatCurrency(property.pricePerNight)}
 						</span>{" "}
 						<span className="text-sm text-slate-400">/night</span>

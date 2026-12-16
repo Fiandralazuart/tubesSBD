@@ -33,7 +33,7 @@ const PropertyCard = ({ property }: Props) => {
 					{PROPERTY_TYPE_LABEL[property.type]}
 				</p>
 
-				<h3 className="mt-1.5 line-clamp-1 font-(family-name:--font-manrope) text-xl font-extrabold tracking-tight text-slate-900">
+				<h3 className="mt-1.5 line-clamp-1 text-xl font-extrabold tracking-tight text-slate-900">
 					{property.name}
 				</h3>
 
@@ -49,7 +49,7 @@ const PropertyCard = ({ property }: Props) => {
 
 				<div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
 					<p>
-						<span className="font-(family-name:--font-manrope) text-lg font-extrabold text-slate-900">
+						<span className="text-lg font-extrabold text-slate-900">
 							{formatCurrency(property.pricePerNight)}
 						</span>{" "}
 						<span className="text-xs text-slate-400">/night</span>

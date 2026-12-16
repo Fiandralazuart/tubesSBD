@@ -54,7 +54,7 @@ const StatCard = ({
 			{loading ? (
 				<Skeleton className="h-10 w-20" />
 			) : (
-				<p className="font-(family-name:--font-manrope) text-4xl font-extrabold tracking-tight text-slate-900">
+				<p className="text-4xl font-extrabold tracking-tight text-slate-900">
 					{value.toLocaleString("id-ID")}
 				</p>
 			)}
@@ -95,7 +95,7 @@ const DashboardView = () => {
 								: "Featured"}
 						</p>
 
-						<h2 className="mt-4 font-(family-name:--font-manrope) text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
+						<h2 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
 							A home that feels like your own.
 						</h2>
 
@@ -174,7 +174,7 @@ const DashboardView = () => {
 			<section>
 				<div className="mb-5 flex items-end justify-between gap-4">
 					<div>
-						<h2 className="font-(family-name:--font-manrope) text-xl font-extrabold tracking-tight text-slate-900">
+						<h2 className="text-xl font-extrabold tracking-tight text-slate-900">
 							Recommended for you
 						</h2>
 
