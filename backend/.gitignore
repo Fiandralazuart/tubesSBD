@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env
 *.log
+database/backup/storage/
+*.sql.gz
