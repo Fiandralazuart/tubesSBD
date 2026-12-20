@@ -2,8 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
+import { House, LogOut, UserRound } from "lucide-react";
 import { ReactNode } from "react";
+import { useState } from "react";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const adminNavigation = [
 	{ label: "Overview", href: "/admin/dashboard" },
@@ -26,6 +45,16 @@ export default function AdminWorkspaceShell({
 }: AdminWorkspaceShellProps) {
 	const pathname = usePathname();
 	const activePath = activeHref ?? pathname;
+	const { data: session } = useSession();
+	const [signOutOpen, setSignOutOpen] = useState(false);
+
+	const userName = session?.user?.name || "Maya Putri";
+	const initials = userName
+		.split(" ")
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((word) => word.charAt(0).toUpperCase())
+		.join("");
 
 	return (
 		<div className="min-h-screen bg-[#f5f4f8] text-slate-950">
@@ -47,6 +76,44 @@ export default function AdminWorkspaceShell({
 					<span className="hidden rounded-full bg-slate-100 px-5 py-3 text-sm font-semibold sm:inline-flex">
 						ADMIN WORKSPACE
 					</span>
+
+					<div className="ml-auto">
+						<DropdownMenu>
+							<DropdownMenuTrigger className="flex items-center gap-3 rounded-full text-left outline-none">
+								<Avatar size="lg" className="bg-blue-100 text-blue-700">
+									<AvatarFallback className="bg-blue-100 text-sm font-semibold text-blue-700">
+										{initials}
+									</AvatarFallback>
+								</Avatar>
+								<span className="hidden text-left sm:block">
+									<span className="block text-sm font-semibold">
+										{userName}
+									</span>
+									<span className="block text-xs text-slate-500">
+										Admin workspace
+									</span>
+								</span>
+							</DropdownMenuTrigger>
+
+							<DropdownMenuContent align="end" className="w-48">
+								<DropdownMenuItem
+									onClick={() => {
+										setSignOutOpen(false);
+									}}
+								>
+									<UserRound />
+									Profile settings
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => setSignOutOpen(true)}
+									className="text-red-600"
+								>
+									<LogOut />
+									Sign out
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</div>
 				</div>
 
 				<nav
@@ -79,6 +146,48 @@ export default function AdminWorkspaceShell({
 			<main className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12">
 				{children}
 			</main>
+
+			<Dialog
+				open={signOutOpen}
+				onOpenChange={(open) => setSignOutOpen(open)}
+			>
+				<DialogContent
+					showCloseButton={false}
+					className="max-w-[520px] rounded-[26px] p-7 sm:p-8"
+				>
+					<DialogHeader>
+						<DialogTitle className="text-3xl font-extrabold tracking-tight">
+							Sign out of RentHouse?
+						</DialogTitle>
+						<DialogDescription className="text-base leading-6 text-[#666875]">
+							You can sign in again from any of the three demo
+							accounts.
+						</DialogDescription>
+					</DialogHeader>
+
+					<DialogFooter className="mx-0 mb-0 flex-col items-start gap-3 border-0 bg-transparent p-0 sm:flex-col">
+						<Button
+							type="button"
+							onClick={() =>
+								signOut({
+									callbackUrl: "/auth/login",
+								})
+							}
+							className="h-11 w-fit rounded-full bg-[#2158f5] px-6 text-sm font-semibold text-white hover:bg-[#1749df]"
+						>
+							Sign out
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => setSignOutOpen(false)}
+							className="h-11 w-fit rounded-full px-6"
+						>
+							Close
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
