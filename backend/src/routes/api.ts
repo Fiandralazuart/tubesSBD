@@ -5,7 +5,6 @@ import rumahApi from "./rumah.api";
 import sewaApi from "./sewa.api";
 import activityLogApi from "./activityLog.api";
 
-
 const router = express.Router();
 
 router.use("/auth", authApi);

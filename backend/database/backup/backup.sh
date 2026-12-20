@@ -1,28 +1,53 @@
 #!/bin/bash
-set -euo pipefail
 
-BASE=/home/ #derictory
-FULL=$BASE/full
-BINLOG=$BASE/binlog
-LOG=$BASE/backup.log
-KEEP_DAYS=14
-TS=$(date +%F_%H%M%S)
+set -Eeuo pipefail
 
-mkdir -p "$FULL" "$BINLOG"
+BACKUP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/files"
+LOG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/logs"
 
-case "${1:-}" in
-  full)
-    START=$(date +%s)
-    mysqldump --single-transaction --routines --triggers \
-      --flush-logs --source-data=2 --databases renthouse_db \
-      | gzip > "$FULL/renthouse_full_$TS.sql.gz"
-    find "$FULL" -name '*.sql.gz' -mtime +$KEEP_DAYS -delete
-    echo "$TS full OK $(( $(date +%s) - START ))s" >> "$LOG"
-    ;;
-  binlog)
-    mysql -e "FLUSH BINARY LOGS;"
-    cp -u /var/lib/mysql/binlog.0* "$BINLOG"/
-    echo "$TS binlog OK" >> "$LOG"
-    ;;
-  *)
-    echo "Pemakaian: $0 full|binlog"; exit 1 ;;
+mkdir -p "$BACKUP_DIR" "$LOG_DIR"
+
+TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+FILE_NAME="renthouse_${TIMESTAMP}.sql"
+BACKUP_FILE="$BACKUP_DIR/$FILE_NAME"
+LOG_FILE="$LOG_DIR/backup.log"
+
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+}
+
+if [[ -z "${DB_HOST:-}" || -z "${DB_USER:-}" || -z "${DB_NAME:-}" ]]; then
+    log "ERROR: Database environment variables are incomplete."
+    exit 1
+fi
+
+: "${DB_PORT:=3306}"
+: "${DB_PASSWORD:?DB_PASSWORD is required}"
+
+log "Starting backup: $FILE_NAME"
+
+if mysqldump \
+    --host="$DB_HOST" \
+    --port="$DB_PORT" \
+    --user="$DB_USER" \
+    --password="$DB_PASSWORD" \
+    --single-transaction \
+    --routines \
+    --triggers \
+    --no-tablespaces \
+    "$DB_NAME" > "$BACKUP_FILE"; then
+	
+    FILE_SIZE=$(stat -c%s "$BACKUP_FILE")
+
+    if [[ "$FILE_SIZE" -gt 0 ]]; then
+        log "SUCCESS: $FILE_NAME ($FILE_SIZE bytes)"
+    else
+        rm -f "$BACKUP_FILE"
+        log "ERROR: Backup file is empty."
+        exit 1
+    fi
+else
+    rm -f "$BACKUP_FILE"
+    log "ERROR: Backup failed."
+    exit 1
+fi
