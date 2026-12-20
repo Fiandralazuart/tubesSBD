@@ -107,7 +107,8 @@ async function binlogBackup() {
 		port: Number(PORT),
 		user: USER,
 		password: PASS,
-	});
+		allowPublicKeyRetrieval: true,
+	}); // BISA GANTI KE SQL ATAU TAR.SQL
 
 	try {
 		await conn.query("FLUSH BINARY LOGS");
