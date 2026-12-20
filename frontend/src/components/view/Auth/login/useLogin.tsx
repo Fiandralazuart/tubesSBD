@@ -72,7 +72,7 @@ const useLogin = () => {
 
 			const role = session?.user?.role;
 
-			router.push(role ? dashboardByRole[role] : "/login");
+			router.push(role ? dashboardByRole[role] : "/auth/login");
 
 			router.refresh();
 		},
