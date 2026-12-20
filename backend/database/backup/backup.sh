@@ -26,4 +26,3 @@ case "${1:-}" in
     ;;
   *)
     echo "Pemakaian: $0 full|binlog"; exit 1 ;;
-esac
