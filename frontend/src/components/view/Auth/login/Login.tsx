@@ -2,6 +2,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -35,6 +36,7 @@ const LoginView = () => {
     setVisible,
   } = useLogin();
 
+  const router = useRouter();
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [recoveryPreview, setRecoveryPreview] = useState(false);
 
@@ -201,6 +203,45 @@ const LoginView = () => {
                 )}
 
               </Button>
+
+              {/* REGISTER */}
+              <p className="pt-1 text-sm text-[#2158f5]">
+
+                <span className="font-medium">
+                  New to RentHouse?
+                </span>{" "}
+
+                <button
+                  type="button"
+                  onClick={() => router.push("/auth/register")}
+                  className="font-semibold hover:underline"
+                >
+                  Create an account
+                </button>
+
+              </p>
+
+              {/* ROLE PREVIEW */}
+              <div className="rounded-xl bg-[#f3f3f6] px-3 py-3.5">
+
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-[#737581]">
+                  Preview a workspace
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+
+                  {["Tenant", "Owner", "Admin"].map((role) => (
+                    <span
+                      key={role}
+                      className="rounded-full border border-[#e1e2e8] bg-white px-4 py-2 text-xs font-semibold text-[#202127]"
+                    >
+                      {role}
+                    </span>
+                  ))}
+
+                </div>
+
+              </div>
 
             </form>
 

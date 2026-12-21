@@ -1,6 +1,6 @@
 "use client";
 
-import { signIn, signOut } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -64,16 +64,15 @@ const useLogin = () => {
 				getSession(),
 			);
 
+			const dashboardByRole = {
+				ADMIN: "/admin/dashboard",
+				PEMILIK: "/owner/dashboard",
+				PENYEWA: "/tenant/dashboard",
+			};
+
 			const role = session?.user?.role;
 
-			if (role !== "ADMIN") {
-				toast.error("Only administrator accounts can access this workspace");
-				await signOut({ redirect: false });
-				router.push("/auth/login");
-				return;
-			}
-
-			router.push("/admin/dashboard");
+			router.push(role ? dashboardByRole[role] : "/auth/login");
 
 			router.refresh();
 		},
