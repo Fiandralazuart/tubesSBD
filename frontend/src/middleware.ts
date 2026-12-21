@@ -4,6 +4,8 @@ import environment from "./config/environment";
 
 const dashboardByRole: Record<string, string> = {
 	ADMIN: "/admin/dashboard",
+	PEMILIK: "/owner/dashboard",
+	PENYEWA: "/tenant/dashboard",
 };
 
 export async function middleware(request: NextRequest) {
@@ -15,7 +17,8 @@ export async function middleware(request: NextRequest) {
 	});
 
 	// Halaman autentikasi
-	const isAuthPage = pathname === "/auth/login";
+	const isAuthPage =
+		pathname === "/auth/login" || pathname === "/auth/register";
 
 	// Jika sudah login, arahkan ke dashboard sesuai role
 	if (isAuthPage && token) {
@@ -28,7 +31,10 @@ export async function middleware(request: NextRequest) {
 	}
 
 	// Proteksi halaman dashboard
-	const isProtectedPage = pathname.startsWith("/admin");
+	const isProtectedPage =
+		pathname.startsWith("/admin") ||
+		pathname.startsWith("/owner") ||
+		pathname.startsWith("/tenant");
 
 	// Jika belum login, arahkan ke halaman login
 	if (isProtectedPage && !token) {
@@ -57,12 +63,47 @@ export async function middleware(request: NextRequest) {
 		}
 	}
 
+	// Proteksi halaman PEMILIK
+	if (pathname.startsWith("/owner")) {
+		if (token?.role !== "PEMILIK") {
+			return NextResponse.redirect(
+				new URL(
+					dashboardByRole[token?.role as string] ?? "/auth/login",
+					request.url,
+				),
+			);
+		}
+
+		if (pathname === "/owner") {
+			return NextResponse.redirect(new URL("/owner/dashboard", request.url));
+		}
+	}
+
+	// Proteksi halaman PENYEWA
+	if (pathname.startsWith("/tenant")) {
+		if (token?.role !== "PENYEWA") {
+			return NextResponse.redirect(
+				new URL(
+					dashboardByRole[token?.role as string] ?? "/auth/login",
+					request.url,
+				),
+			);
+		}
+
+		if (pathname === "/tenant") {
+			return NextResponse.redirect(new URL("/tenant/dashboard", request.url));
+		}
+	}
+
 	return NextResponse.next();
 }
 
 export const config = {
 	matcher: [
 		"/auth/login",
+		"/auth/register",
 		"/admin/:path*",
+		"/owner/:path*",
+		"/tenant/:path*",
 	],
 };
