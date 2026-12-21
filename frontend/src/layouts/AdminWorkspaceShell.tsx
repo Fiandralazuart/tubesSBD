@@ -3,9 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { House, LogOut, UserRound } from "lucide-react";
-import { ReactNode } from "react";
-import { useState } from "react";
+import {
+	Activity,
+	Building2,
+	ClipboardList,
+	HardDrive,
+	House,
+	LayoutDashboard,
+	LogOut,
+	Menu,
+	Search,
+	ShieldCheck,
+	UserRound,
+	Users,
+	X,
+} from "lucide-react";
+import { ReactNode, useState } from "react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -23,15 +36,45 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const adminNavigation = [
-	{ label: "Overview", href: "/admin/dashboard" },
-	{ label: "Users", href: "/admin/users" },
-	{ label: "Properties", href: "/admin/houses" },
-	{ label: "Rentals", href: "/admin/rentals" },
-	{ label: "Activity log", href: "/admin/activity-logs" },
-	{ label: "Database security", href: "/admin/database-security" },
-	{ label: "Backup", href: "/admin/backup" },
+	{
+		label: "Dashboard",
+		href: "/admin/dashboard",
+		icon: LayoutDashboard,
+	},
+	{
+		label: "Manajemen Pengguna",
+		href: "/admin/users",
+		icon: Users,
+	},
+	{
+		label: "Manajemen Properti",
+		href: "/admin/houses",
+		icon: Building2,
+	},
+	{
+		label: "Manajemen Penyewaan",
+		href: "/admin/rentals",
+		icon: ClipboardList,
+	},
+	{
+		label: "Activity Logs",
+		href: "/admin/activity-logs",
+		icon: Activity,
+	},
+	{
+		label: "Database Security",
+		href: "/admin/database-security",
+		icon: ShieldCheck,
+	},
+	{
+		label: "Backup & Recovery",
+		href: "/admin/backup",
+		icon: HardDrive,
+	},
 ];
 
 interface AdminWorkspaceShellProps {
@@ -46,9 +89,11 @@ export default function AdminWorkspaceShell({
 	const pathname = usePathname();
 	const activePath = activeHref ?? pathname;
 	const { data: session } = useSession();
+	const [sidebarOpen, setSidebarOpen] = useState(false);
 	const [signOutOpen, setSignOutOpen] = useState(false);
 
-	const userName = session?.user?.name || "Maya Putri";
+	const userName = session?.user?.name || "Administrator";
+	const userRole = session?.user?.role || "ADMIN";
 	const initials = userName
 		.split(" ")
 		.filter(Boolean)
@@ -57,94 +102,196 @@ export default function AdminWorkspaceShell({
 		.join("");
 
 	return (
-		<div className="min-h-screen bg-[#f5f4f8] text-slate-950">
-			<header className="border-b border-slate-200 bg-white">
-				<div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center gap-5 px-5 sm:px-8">
+		<div className="flex h-screen overflow-hidden bg-slate-50 text-slate-950">
+			{sidebarOpen && (
+				<button
+					type="button"
+					aria-label="Close sidebar"
+					onClick={() => setSidebarOpen(false)}
+					className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+				/>
+			)}
+
+			<aside
+				className={cn(
+					"fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-950 text-slate-300 transition-transform lg:relative lg:translate-x-0",
+					sidebarOpen ? "translate-x-0" : "-translate-x-full",
+				)}
+			>
+				<div className="flex items-center justify-between px-6 pt-6">
 					<Link
 						href="/admin/users"
-						className="flex shrink-0 items-center gap-3"
+						className="flex items-center gap-3"
 						aria-label="RentHouse admin workspace"
 					>
 						<span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
 							<House className="h-5 w-5" />
 						</span>
-						<span className="text-2xl font-bold tracking-tight">
-							RentHouse
+						<span>
+							<span className="block text-lg font-bold text-white">
+								RentHouse
+							</span>
+							<span className="block text-xs text-slate-400">
+								Property Rental Management
+							</span>
 						</span>
 					</Link>
 
-					<span className="hidden rounded-full bg-slate-100 px-5 py-3 text-sm font-semibold sm:inline-flex">
-						ADMIN WORKSPACE
-					</span>
+					<button
+						type="button"
+						aria-label="Close sidebar"
+						onClick={() => setSidebarOpen(false)}
+						className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+					>
+						<X className="h-5 w-5" />
+					</button>
+				</div>
 
-					<div className="ml-auto">
-						<DropdownMenu>
-							<DropdownMenuTrigger className="flex items-center gap-3 rounded-full text-left outline-none">
-								<Avatar size="lg" className="bg-blue-100 text-blue-700">
-									<AvatarFallback className="bg-blue-100 text-sm font-semibold text-blue-700">
-										{initials}
-									</AvatarFallback>
-								</Avatar>
-								<span className="hidden text-left sm:block">
-									<span className="block text-sm font-semibold">
-										{userName}
-									</span>
-									<span className="block text-xs text-slate-500">
-										Admin workspace
-									</span>
-								</span>
-							</DropdownMenuTrigger>
-
-							<DropdownMenuContent align="end" className="w-48">
-								<DropdownMenuItem
-									onClick={() => {
-										setSignOutOpen(false);
-									}}
-								>
-									<UserRound />
-									Profile settings
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => setSignOutOpen(true)}
-									className="text-red-600"
-								>
-									<LogOut />
-									Sign out
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
+				<div className="mt-8 px-4">
+					<div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-3">
+						<Avatar size="lg" className="bg-blue-600 text-white">
+							<AvatarFallback className="bg-blue-600 text-sm font-semibold text-white">
+								{initials}
+							</AvatarFallback>
+						</Avatar>
+						<div className="min-w-0">
+							<p className="truncate text-sm font-semibold text-white">
+								{userName}
+							</p>
+							<p className="text-xs text-slate-400">
+								{userRole === "ADMIN"
+									? "Administrator"
+									: userRole.toLowerCase()}
+							</p>
+						</div>
 					</div>
 				</div>
 
-				<nav
-					aria-label="Admin workspace"
-					className="overflow-x-auto border-t border-slate-100"
-				>
-					<div className="mx-auto flex min-w-max max-w-[1440px] items-center gap-8 px-5 sm:px-8">
+				<div className="mt-5 px-4">
+					<div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5">
+						<Search className="h-4 w-4 text-slate-500" />
+						<Input
+							disabled
+							placeholder="Quick search..."
+							aria-label="Quick search"
+							className="h-auto border-0 bg-transparent p-0 text-sm text-white shadow-none placeholder:text-slate-500 disabled:opacity-100"
+						/>
+					</div>
+				</div>
+
+				<nav aria-label="Admin workspace" className="mt-8 flex-1 overflow-y-auto">
+					<p className="mb-3 px-6 text-xs font-semibold uppercase tracking-widest text-slate-500">
+						Menu
+					</p>
+					<div className="space-y-1 px-3">
 						{adminNavigation.map((item) => {
-							const isActive = activePath === item.href;
+							const Icon = item.icon;
+							const isActive =
+								activePath === item.href ||
+								activePath.startsWith(`${item.href}/`);
 
 							return (
 								<Link
 									key={item.href}
 									href={item.href}
 									aria-current={isActive ? "page" : undefined}
-									className={`border-b-2 py-4 text-sm font-semibold transition-colors ${
+									onClick={() => setSidebarOpen(false)}
+									className={cn(
+										"group flex items-center justify-between rounded-2xl px-4 py-3 transition-all",
 										isActive
-											? "border-blue-600 text-blue-700"
-											: "border-transparent text-slate-700 hover:text-blue-700"
-									}`}
+											? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+											: "text-slate-400 hover:bg-slate-900 hover:text-white",
+									)}
 								>
-									{item.label}
+									<span className="flex items-center gap-3">
+										<Icon className="h-5 w-5" />
+										<span className="text-sm font-medium">
+											{item.label}
+										</span>
+									</span>
+									{isActive && (
+										<span className="h-2 w-2 rounded-full bg-white" />
+									)}
 								</Link>
 							);
 						})}
 					</div>
 				</nav>
-			</header>
 
-			<main className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12">
-				{children}
+				<div className="border-t border-slate-800 p-4">
+					<button
+						type="button"
+						onClick={() => setSignOutOpen(true)}
+						className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-slate-900 hover:text-red-400"
+					>
+						<LogOut className="h-5 w-5" />
+						Sign Out
+					</button>
+				</div>
+			</aside>
+
+			<main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+				<header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+					<div className="flex h-20 items-center gap-3 px-5 sm:px-8">
+						<Button
+							size="icon"
+							variant="ghost"
+							className="lg:hidden"
+							onClick={() => setSidebarOpen(true)}
+							aria-label="Open sidebar"
+						>
+							<Menu className="h-5 w-5" />
+						</Button>
+
+						<div className="relative w-full max-w-xl">
+							<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+							<Input
+								placeholder="Search properties..."
+								className="h-11 w-full rounded-xl border-transparent bg-slate-100 pl-10 pr-9 text-sm text-slate-800 shadow-none placeholder:text-slate-400"
+							/>
+						</div>
+
+						<div className="ml-auto">
+							<DropdownMenu>
+								<DropdownMenuTrigger className="flex items-center gap-3 rounded-full text-left outline-none">
+									<Avatar size="lg" className="bg-blue-100 text-blue-700">
+										<AvatarFallback className="bg-blue-100 text-sm font-semibold text-blue-700">
+											{initials}
+										</AvatarFallback>
+									</Avatar>
+									<span className="hidden text-left sm:block">
+										<span className="block text-sm font-semibold">
+											{userName}
+										</span>
+										<span className="block text-xs text-slate-500">
+											Admin workspace
+										</span>
+									</span>
+								</DropdownMenuTrigger>
+
+								<DropdownMenuContent align="end" className="w-48">
+									<DropdownMenuItem>
+										<UserRound />
+										Profile settings
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() => setSignOutOpen(true)}
+										className="text-red-600"
+									>
+										<LogOut />
+										Sign out
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</div>
+					</div>
+				</header>
+
+				<div className="min-w-0 flex-1 overflow-y-auto">
+					<div className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12">
+						{children}
+					</div>
+				</div>
 			</main>
 
 			<Dialog
