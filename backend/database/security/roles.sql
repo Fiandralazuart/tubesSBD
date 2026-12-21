@@ -79,3 +79,22 @@ GRANT 'penyewa' TO 'test_penyewa' @'localhost';
 SET DEFAULT ROLE 'admin' TO 'test_admin' @'localhost';
 SET DEFAULT ROLE 'pemilik' TO 'test_pemilik' @'localhost';
 SET DEFAULT ROLE 'penyewa' TO 'test_penyewa' @'localhost';
+GRANT SELECT,
+	INSERT,
+	UPDATE,
+	DELETE,
+	CREATE,
+	ALTER,
+	DROP,
+	INDEX,
+	REFERENCES,
+	CREATE VIEW,
+	SHOW VIEW,
+	TRIGGER,
+	CREATE ROUTINE,
+	ALTER ROUTINE,
+	EXECUTE,
+	EVENT ON renthouse_db.* TO 'backup_account' @'%';
+GRANT CREATE,
+	DROP ON *.* TO 'backup_account' @'%';
+GRANT ALL PRIVILEGES ON renthouse_pulih.* TO 'backup_account' @'%';
