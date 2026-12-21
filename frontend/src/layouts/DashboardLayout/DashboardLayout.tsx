@@ -23,8 +23,8 @@ interface DashboardLayoutProps {
 
 const sidebarMap = {
 	ADMIN: adminSidebar,
-	OWNER: ownerSidebar,
-	TENANT: tenantSidebar,
+	PEMILIK: ownerSidebar,
+	PENYEWA: tenantSidebar,
 };
 
 const DashboardLayout = ({
