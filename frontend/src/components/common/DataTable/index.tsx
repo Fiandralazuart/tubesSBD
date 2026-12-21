@@ -1,10 +1,12 @@
+"use client";
+
 import { Loader2, Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
 	Table,
@@ -60,10 +62,12 @@ export default function DataTable<T extends { id: string }>(
 	const soft = variant === "soft";
 
 	const [searchValue, setSearchValue] = useState(search ?? "");
+	const [previousSearch, setPreviousSearch] = useState(search);
 
-	useEffect(() => {
+	if (search !== previousSearch) {
+		setPreviousSearch(search);
 		setSearchValue(search ?? "");
-	}, [search]);
+	}
 
 	const total = totalData ?? 0;
 	const from = data.length === 0 ? 0 : (page - 1) * limit + 1;

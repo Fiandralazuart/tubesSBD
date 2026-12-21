@@ -6,13 +6,18 @@ import backupServices from "@/src/services/backup.service";
 import { getErrorMessage } from "@/src/lib/error";
 import { Backup } from "@/src/types/backup";
 
+export type AdminBackup = Backup & { id: string };
+
 const useAdminBackup = () => {
 	const queryClient = useQueryClient();
 	const query = useQuery({
 		queryKey: ["admin", "backups"],
 		queryFn: async () => {
 			const result = await backupServices.getAll();
-			return (result.data.data ?? []) as Backup[];
+			return (result.data.data ?? []).map((backup: Backup) => ({
+				...backup,
+				id: String(backup.id_backup),
+			})) as AdminBackup[];
 		},
 	});
 

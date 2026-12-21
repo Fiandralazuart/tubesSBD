@@ -1,57 +1,97 @@
+"use client";
+
 import { Database, LockKeyhole, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/src/components/common/DataTable";
+import { Column } from "@/src/components/common/DataTable/types";
 
 const rolePermissions = [
 	{
+		id: "ADMIN",
 		role: "ADMIN",
 		description: "Platform administration",
-		permissions: [
-			"Limited read + manage",
-			"Read + create/update/delete",
-			"Read + create/update/delete",
-			"Read",
-		],
+		userAccounts: "Limited read + manage",
+		properties: "Read + create/update/delete",
+		rentals: "Read + create/update/delete",
+		activityLogs: "Read",
 	},
 	{
+		id: "PEMILIK",
 		role: "PEMILIK",
 		description: "Property owner",
-		permissions: [
-			"No access",
-			"Read + create/update/delete",
-			"Read + update",
-			"No access",
-		],
+		userAccounts: "No access",
+		properties: "Read + create/update/delete",
+		rentals: "Read + update",
+		activityLogs: "No access",
 	},
 	{
+		id: "PENYEWA",
 		role: "PENYEWA",
 		description: "Tenant",
-		permissions: [
-			"No access",
-			"Read",
-			"Read + create/update",
-			"No access",
-		],
+		userAccounts: "No access",
+		properties: "Read",
+		rentals: "Read + create/update",
+		activityLogs: "No access",
 	},
 ];
 
-const permissionColumns = [
-	"DATABASE ROLE",
-	"USER ACCOUNTS",
-	"PROPERTIES",
-	"RENTALS",
-	"ACTIVITY LOGS",
+type RolePermission = (typeof rolePermissions)[number];
+
+const columns: Column<RolePermission>[] = [
+	{ key: "role", title: "DATABASE ROLE" },
+	{ key: "userAccounts", title: "USER ACCOUNTS" },
+	{ key: "properties", title: "PROPERTIES" },
+	{ key: "rentals", title: "RENTALS" },
+	{ key: "activityLogs", title: "ACTIVITY LOGS" },
 ];
 
 const DatabaseSecurityView = () => {
+	const renderCell = (
+		role: RolePermission,
+		key: keyof RolePermission | "actions",
+	) => {
+		if (key === "role") {
+			return (
+				<div className="flex flex-col items-start gap-1">
+					<Badge
+						variant="outline"
+						className="border-blue-200 bg-blue-50 text-blue-700"
+					>
+						{role.role}
+					</Badge>
+					<span className="text-xs text-slate-500">
+						{role.description}
+					</span>
+				</div>
+			);
+		}
+
+		if (
+			key === "userAccounts" ||
+			key === "properties" ||
+			key === "rentals" ||
+			key === "activityLogs"
+		) {
+			const permission = role[key];
+			return (
+				<span
+					className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+						permission === "No access"
+							? "bg-slate-100 text-slate-500"
+							: "bg-emerald-50 text-emerald-700"
+					}`}
+				>
+					{permission}
+				</span>
+			);
+		}
+
+		if (key === "actions") return "-";
+
+		return String(role[key] ?? "-");
+	};
+
 	return (
 		<>
 			<section className="mb-8 sm:mb-10">
@@ -99,73 +139,19 @@ const DatabaseSecurityView = () => {
 				</div>
 			</div>
 
-			<section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-				<div className="border-b border-slate-100 p-5 sm:p-6">
-					<h2 className="text-xl font-semibold tracking-tight">
-						Role access matrix
-					</h2>
-					<p className="mt-1 text-sm text-slate-500">
-						Privileges defined for RentHouse database roles.
-					</p>
-				</div>
-
-				<div className="overflow-x-auto">
-					<Table>
-						<TableHeader>
-							<TableRow className="bg-slate-50 hover:bg-slate-50">
-								{permissionColumns.map((column) => (
-									<TableHead
-										key={column}
-										className="whitespace-nowrap px-5 py-4 text-xs font-semibold tracking-wide text-slate-500"
-									>
-										{column}
-									</TableHead>
-								))}
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{rolePermissions.map((role) => (
-								<TableRow key={role.role}>
-									<TableCell className="min-w-48 px-5 py-4">
-										<div className="flex flex-col items-start gap-1">
-											<Badge
-												variant="outline"
-												className="border-blue-200 bg-blue-50 text-blue-700"
-											>
-												{role.role}
-											</Badge>
-											<span className="text-xs text-slate-500">
-												{role.description}
-											</span>
-										</div>
-									</TableCell>
-									{role.permissions.map((permission, index) => (
-										<TableCell
-											key={`${role.role}-${permissionColumns[index + 1]}`}
-											className="min-w-48 px-5 py-4"
-										>
-											<span
-												className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-													permission === "No access"
-														? "bg-slate-100 text-slate-500"
-														: "bg-emerald-50 text-emerald-700"
-												}`}
-											>
-												{permission}
-											</span>
-										</TableCell>
-									))}
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</div>
-				<p className="border-t border-slate-100 px-5 py-3 text-xs leading-5 text-slate-500">
-					Static overview from the project SQL grants. API
-					authorization and record-level access checks remain
-					enforced by the backend.
-				</p>
-			</section>
+			<DataTable
+				title="Role access matrix"
+				description="Privileges defined for RentHouse database roles."
+				data={rolePermissions}
+				columns={columns}
+				renderCell={renderCell}
+				totalData={rolePermissions.length}
+				page={1}
+				totalPage={1}
+				limit={rolePermissions.length}
+				showLimit={false}
+				itemLabel="roles"
+			/>
 		</>
 	);
 };

@@ -1,11 +1,67 @@
 "use client";
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import useAdminActivity from "./useAdminActivity";
+import DataTable from "@/src/components/common/DataTable";
+import { Column } from "@/src/components/common/DataTable/types";
+import useDebounce from "@/src/components/hooks/useDebounce";
+import useAdminActivity, {
+	AdminActivity,
+} from "./useAdminActivity";
+
+const columns: Column<AdminActivity>[] = [
+	{ key: "nama_pengguna", title: "Actor" },
+	{ key: "aktivitas", title: "Activity" },
+	{ key: "tabel_terkait", title: "Table" },
+	{ key: "id_data", title: "Record" },
+	{ key: "dibuat_pada", title: "Time" },
+];
 
 const ActivityLogView = () => {
-	const { activities, isLoading } = useAdminActivity();
-	return <div className="space-y-6"><div><h1 className="text-4xl font-bold">Activity log</h1><p className="text-slate-500">Chronological system activity.</p></div><div className="overflow-hidden rounded-2xl border bg-white"><Table><TableHeader><TableRow><TableHead>Actor</TableHead><TableHead>Activity</TableHead><TableHead>Table</TableHead><TableHead>Record</TableHead><TableHead>Time</TableHead></TableRow></TableHeader><TableBody>{isLoading ? <TableRow><TableCell colSpan={5}>Memuat...</TableCell></TableRow> : activities.map((a) => <TableRow key={a.id_log}><TableCell>{a.nama_pengguna ?? "-"}</TableCell><TableCell>{a.aktivitas}</TableCell><TableCell>{a.tabel_terkait}</TableCell><TableCell>{a.id_data ?? "-"}</TableCell><TableCell>{new Date(a.dibuat_pada).toLocaleString("id-ID")}</TableCell></TableRow>)}</TableBody></Table></div></div>;
+	const {
+		activities,
+		meta,
+		page,
+		limit,
+		search,
+		updateQuery,
+		isLoading,
+	} = useAdminActivity();
+	const debounce = useDebounce();
+
+	const renderCell = (
+		activity: AdminActivity,
+		key: keyof AdminActivity | "actions",
+	) => {
+		if (key === "dibuat_pada") {
+			return new Date(activity.dibuat_pada).toLocaleString("id-ID");
+		}
+
+		if (key === "actions") return "-";
+
+		return String(activity[key] ?? "-");
+	};
+
+	return (
+		<DataTable
+			title="Activity log"
+			description="Review chronological system activity."
+			data={activities}
+			columns={columns}
+			renderCell={renderCell}
+			loading={isLoading}
+			search={search}
+			searchPlaceholder="Search activity..."
+			onSearch={(value) =>
+				debounce(() => updateQuery({ search: value, page: 1 }), 500)
+			}
+			totalData={meta?.totalData}
+			page={meta?.page ?? page}
+			totalPage={meta?.totalPage ?? 1}
+			limit={limit}
+			onLimitChange={(value) => updateQuery({ limit: value, page: 1 })}
+			onPageChange={(nextPage) => updateQuery({ page: nextPage })}
+			itemLabel="activities"
+		/>
+	);
 };
 
 export default ActivityLogView;

@@ -5,14 +5,26 @@ import { toast } from "sonner";
 import rumahServices from "@/src/services/rumah.service";
 import { getErrorMessage } from "@/src/lib/error";
 import { CreateRumahDTO, IRumah, UpdateRumahDTO } from "@/src/types/rumah";
+import useQueryParams from "@/src/components/hooks/useQueryParams";
+
+export type AdminProperty = IRumah & { id: string };
 
 const useAdminProperties = () => {
 	const queryClient = useQueryClient();
+	const { page, limit, search, updateQuery } = useQueryParams();
 	const query = useQuery({
-		queryKey: ["admin", "properties"],
+		queryKey: ["admin", "properties", page, limit, search],
 		queryFn: async () => {
-			const result = await rumahServices.getAllRumah({ page: 1, limit: 100 });
-			return (result.data.data.data ?? []) as IRumah[];
+			const result = await rumahServices.getAllRumah({ page, limit, search });
+			const response = result.data.data;
+
+			return {
+				data: (response.data ?? []).map((property: IRumah) => ({
+					...property,
+					id: String(property.id_rumah),
+				})) as AdminProperty[],
+				meta: response.meta,
+			};
 		},
 	});
 
@@ -49,7 +61,12 @@ const useAdminProperties = () => {
 	});
 
 	return {
-		properties: query.data ?? [],
+		properties: query.data?.data ?? [],
+		meta: query.data?.meta,
+		page,
+		limit,
+		search,
+		updateQuery,
 		isLoading: query.isLoading,
 		isError: query.isError,
 		refetch: query.refetch,
