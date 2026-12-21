@@ -1,8 +1,9 @@
 import { RowDataPacket } from "mysql2";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { authPool } from "../config/database";
+import { adminPool, authPool } from "../config/database";
 import { JWT_SECRET } from "../utils/env";
+import penggunaService from "./pengguna.service";
 
 interface LoginInput {
 	surel: string;
@@ -31,6 +32,31 @@ interface PenggunaAboutMe extends RowDataPacket {
 }
 
 export default {
+	async register(data: {
+		nama: string;
+		surel: string;
+		kata_sandi: string;
+		no_telepon: string;
+		peran: "PEMILIK" | "PENYEWA";
+	}) {
+		const hashedPassword = await bcrypt.hash(data.kata_sandi, 10);
+
+		const id = await penggunaService.create(
+			{
+				...data,
+				kata_sandi: hashedPassword,
+			},
+			adminPool,
+		);
+
+		return {
+			id_pengguna: id,
+			nama: data.nama,
+			surel: data.surel,
+			peran: data.peran,
+		};
+	},
+
 	async login(data: LoginInput) {
 		const { surel, kata_sandi } = data;
 

@@ -108,6 +108,31 @@ export default {
 		}
 	},
 
+	async changePassword(req: IReqUser, res: Response) {
+		try {
+			const { id } = req.params;
+
+			if (typeof id !== "string" || !req.db) {
+				return response.badRequest(res, "ID pengguna tidak valid");
+			}
+
+			const changed = await penggunaService.changePassword(
+				id,
+				req.body,
+				req.user!.id_pengguna,
+				req.db,
+			);
+
+			if (!changed) {
+				return response.badRequest(res, "Kata sandi lama salah");
+			}
+
+			return response.success(res, null, "Kata sandi berhasil diperbarui");
+		} catch (error) {
+			return response.error(res, error, "Gagal memperbarui kata sandi");
+		}
+	},
+
 	async deletePengguna(req: IReqUser, res: Response) {
 		try {
 			const { id } = req.params;

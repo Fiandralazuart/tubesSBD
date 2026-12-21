@@ -60,8 +60,6 @@ const useProfile = () => {
 
 	const userId = session?.user?.id;
 
-	// NOTE: GET /pengguna/:id saat ini hanya dapat diakses ADMIN di backend.
-	// Jika ditolak, form diisi dari data sesi (nama & email).
 	const {
 		data: profile,
 		isLoading,

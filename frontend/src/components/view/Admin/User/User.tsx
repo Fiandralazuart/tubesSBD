@@ -1,19 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -30,34 +19,25 @@ import useUser from "./useUser";
 import { User } from "@/src/types/user";
 
 const UsersView = () => {
-	const { dataUser, meta, refetchUser, isLoadingUser } = useUser();
+	const { dataUser, meta, isLoadingUser, create, update, remove } = useUser();
 
 	const { search, limit, updateQuery } = useQueryParams();
 
 	const debounce = useDebounce();
 
-	const [openAddUser, setOpenAddUser] = useState(false);
-	const [openDeleteUser, setOpenDeleteUser] = useState(false);
-	const [editUserOpen, setEditUserOpen] = useState(false);
-	const [selectedUser, setSelectedUser] = useState<User | null>(null);
-	const [editRole, setEditRole] = useState<User["role"]>("PENYEWA");
-	const [accountStatus, setAccountStatus] = useState<
-		"Active" | "Inactive"
-	>("Active");
-	const [editRoleOpen, setEditRoleOpen] = useState(false);
-
 	const openEditUser = (user: User) => {
-		setSelectedUser(user);
-		setEditUserOpen(true);
-		setEditRole(user.role);
-		setAccountStatus("Active");
-		setEditRoleOpen(false);
-	};
+		const role = window.prompt(
+			"Role baru (ADMIN, PEMILIK, PENYEWA)",
+			user.role,
+		);
 
-	const closeEditUser = () => {
-		setEditUserOpen(false);
-		setSelectedUser(null);
-		setEditRoleOpen(false);
+		if (
+			role === "ADMIN" ||
+			role === "PEMILIK" ||
+			role === "PENYEWA"
+		) {
+			update.mutate({ id: user.id, payload: { peran: role } });
+		}
 	};
 
 	const renderCell = (user: User, key: keyof User | "actions") => {
@@ -133,8 +113,9 @@ const UsersView = () => {
 
 								<DropdownMenuItem
 									onClick={() => {
-										setSelectedUser(user);
-										setOpenDeleteUser(true);
+										if (window.confirm(`Hapus ${user.name}?`)) {
+											remove.mutate(user.id);
+										}
 									}}
 									className="text-red-600 focus:text-red-600"
 								>
@@ -183,7 +164,34 @@ const UsersView = () => {
 					}, 500)
 				}
 				addLabel="Add user"
-				onAdd={() => setOpenAddUser(true)}
+				onAdd={() => {
+					const name = window.prompt("Nama lengkap");
+					const email = window.prompt("Email");
+					const phone = window.prompt("Nomor telepon");
+					const password = window.prompt("Password minimal 8 karakter");
+					const role = window.prompt(
+						"Role (ADMIN, PEMILIK, PENYEWA)",
+						"PENYEWA",
+					);
+
+					if (
+						name &&
+						email &&
+						phone &&
+						password &&
+						(role === "ADMIN" ||
+							role === "PEMILIK" ||
+							role === "PENYEWA")
+					) {
+						create.mutate({
+							nama: name,
+							surel: email,
+							no_telepon: phone,
+							kata_sandi: password,
+							peran: role,
+						});
+					}
+				}}
 				totalData={meta?.totalData}
 				page={meta?.page ?? 1}
 				totalPage={meta?.totalPage ?? 1}
@@ -200,22 +208,6 @@ const UsersView = () => {
 					})
 				}
 			/>
-
-			{/* 
-            <AddUserModal
-                open={openAddUser}
-                onOpenChange={setOpenAddUser}
-                refetchUser={refetchUser}
-            />
-
-            <DeleteUserModal
-                open={openDeleteUser}
-                onOpenChange={setOpenDeleteUser}
-                refetchUser={refetchUser}
-                id={selectedUser?.id_pengguna ?? ""}
-                name={selectedUser?.nama ?? ""}
-            />
-            */}
 		</>
 	);
 };

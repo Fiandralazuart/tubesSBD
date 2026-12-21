@@ -1,5 +1,6 @@
 import { ExecuteValues, ResultSetHeader, RowDataPacket } from "mysql2";
 import { Pool } from "mysql2/promise";
+import bcrypt from "bcrypt";
 import activityLogService from "./activityLog.service";
 
 export interface Pengguna {
@@ -215,6 +216,74 @@ class PenggunaService {
           {
             id_pengguna: actorId,
             aktivitas: `Memperbarui data pengguna ${pengguna.nama}`,
+            tabel_terkait: "pengguna",
+            id_data: id,
+          },
+          connection,
+        );
+      }
+
+      await connection.commit();
+
+      return result.affectedRows > 0;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  async changePassword(
+    id: string,
+    data: { kata_sandi_lama: string; kata_sandi_baru: string },
+    actorId: string,
+    db: Pool,
+  ): Promise<boolean> {
+    const connection = await db.getConnection();
+
+    try {
+      await connection.beginTransaction();
+
+      const [rows] = await connection.execute<RowDataPacket[]>(
+        `SELECT id_pengguna, nama, kata_sandi
+                 FROM pengguna
+                 WHERE id_pengguna = ?
+                 FOR UPDATE`,
+        [id],
+      );
+
+      const pengguna = rows[0];
+
+      if (!pengguna) {
+        await connection.rollback();
+        return false;
+      }
+
+      const passwordValid = await bcrypt.compare(
+        data.kata_sandi_lama,
+        pengguna.kata_sandi,
+      );
+
+      if (!passwordValid) {
+        await connection.rollback();
+        return false;
+      }
+
+      const hashedPassword = await bcrypt.hash(data.kata_sandi_baru, 10);
+
+      const [result] = await connection.execute<ResultSetHeader>(
+        `UPDATE pengguna
+                 SET kata_sandi = ?
+                 WHERE id_pengguna = ?`,
+        [hashedPassword, id],
+      );
+
+      if (result.affectedRows > 0) {
+        await activityLogService.create(
+          {
+            id_pengguna: actorId,
+            aktivitas: `Mengubah kata sandi pengguna ${pengguna.nama}`,
             tabel_terkait: "pengguna",
             id_data: id,
           },

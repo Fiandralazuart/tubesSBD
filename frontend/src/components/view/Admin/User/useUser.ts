@@ -5,11 +5,15 @@ import useQueryParams from "@/src/components/hooks/useQueryParams";
 import { socket } from "@/src/lib/socket";
 import penggunaServices from "@/src/services/user.service";
 import { IPengguna, User } from "@/src/types/user";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/src/lib/error";
+import { CreatePenggunaDTO, UpdatePenggunaDTO } from "@/src/types/user";
 
 const useUser = () => {
 	const { page, limit, search } = useQueryParams();
+	const queryClient = useQueryClient();
 
 	const getData = async () => {
 		const result = await penggunaServices.getAllPengguna({
@@ -45,6 +49,41 @@ const useUser = () => {
 		queryFn: getData,
 	});
 
+	const invalidate = () =>
+		queryClient.invalidateQueries({ queryKey: ["user"] });
+
+	const create = useMutation({
+		mutationFn: (payload: CreatePenggunaDTO) =>
+			penggunaServices.createPengguna(payload),
+		onSuccess: () => {
+			toast.success("User created");
+			invalidate();
+		},
+		onError: (error) =>
+			toast.error(getErrorMessage(error, "Failed to create user")),
+	});
+
+	const update = useMutation({
+		mutationFn: ({ id, payload }: { id: string; payload: UpdatePenggunaDTO }) =>
+			penggunaServices.updatePengguna(payload, id),
+		onSuccess: () => {
+			toast.success("User updated");
+			invalidate();
+		},
+		onError: (error) =>
+			toast.error(getErrorMessage(error, "Failed to update user")),
+	});
+
+	const remove = useMutation({
+		mutationFn: (id: string) => penggunaServices.deletePengguna(id),
+		onSuccess: () => {
+			toast.success("User deleted");
+			invalidate();
+		},
+		onError: (error) =>
+			toast.error(getErrorMessage(error, "Failed to delete user")),
+	});
+
 	useEffect(() => {
 		socket.on("userCreated", refetchUser);
 		socket.on("userUpdated", refetchUser);
@@ -63,6 +102,9 @@ const useUser = () => {
 		isLoadingUser,
 		isRefetchingUser,
 		refetchUser,
+		create,
+		update,
+		remove,
 	};
 };
 

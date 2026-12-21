@@ -3,6 +3,14 @@ export interface LoginDTO {
 	password: string;
 }
 
+export interface RegisterDTO {
+	nama: string;
+	surel: string;
+	password: string;
+	no_telepon: string;
+	peran: "PEMILIK" | "PENYEWA";
+}
+
 export interface ILogin {
 	surel: string;
 	kata_sandi: string;

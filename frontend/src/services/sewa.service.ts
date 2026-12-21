@@ -18,6 +18,9 @@ const sewaServices = {
 	// Penyewa hanya dapat mengubah status menjadi DIBATALKAN (saat MENUNGGU)
 	updateSewa: (payload: UpdateSewaDTO, id: string) =>
 		instance.put(`${endpoint.SEWA}/${id}`, payload),
+
+	deleteSewa: (id: string) =>
+		instance.delete(`${endpoint.SEWA}/${id}`),
 };
 
 export default sewaServices;

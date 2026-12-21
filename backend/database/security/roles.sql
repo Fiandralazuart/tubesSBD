@@ -29,6 +29,24 @@ GRANT SELECT,
 -- table activity
 GRANT SELECT ON renthouse_db.log_aktivitas TO 'admin';
 -- === otorisasi pemilik ===
+-- table pengguna (profil milik sendiri)
+GRANT SELECT (
+		id_pengguna,
+		nama,
+		surel,
+		kata_sandi,
+		no_telepon,
+		alamat,
+		peran,
+		dibuat_pada
+	) ON renthouse_db.pengguna TO "pemilik";
+GRANT UPDATE (
+		nama,
+		surel,
+		kata_sandi,
+		no_telepon,
+		alamat
+	) ON renthouse_db.pengguna TO "pemilik";
 -- table rumah
 GRANT SELECT,
 	INSERT,
@@ -38,12 +56,33 @@ GRANT SELECT,
 GRANT SELECT,
 	UPDATE ON renthouse_db.sewa TO "pemilik";
 -- === otorisasi penyewa ===
+-- table pengguna (profil milik sendiri)
+GRANT SELECT (
+		id_pengguna,
+		nama,
+		surel,
+		kata_sandi,
+		no_telepon,
+		alamat,
+		peran,
+		dibuat_pada
+	) ON renthouse_db.pengguna TO "penyewa";
+GRANT UPDATE (
+		nama,
+		surel,
+		kata_sandi,
+		no_telepon,
+		alamat
+	) ON renthouse_db.pengguna TO "penyewa";
 -- table rumah
 GRANT SELECT on renthouse_db.rumah to "penyewa";
 -- table sewa
 GRANT SELECT,
 	INSERT,
 	UPDATE on renthouse_db.sewa to "penyewa";
+-- table activity
+GRANT INSERT ON renthouse_db.log_aktivitas TO "pemilik";
+GRANT INSERT ON renthouse_db.log_aktivitas TO "penyewa";
 -- membuat akun sql
 -- Akun pengujian ADMIN
 CREATE USER 'test_admin' @'localhost' IDENTIFIED BY 'Admin123';

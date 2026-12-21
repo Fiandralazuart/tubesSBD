@@ -120,7 +120,7 @@ export default function AdminWorkspaceShell({
 			>
 				<div className="flex items-center justify-between px-6 pt-6">
 					<Link
-						href="/admin/users"
+						href="/admin/dashboard"
 						className="flex items-center gap-3"
 						aria-label="RentHouse admin workspace"
 					>

@@ -4,6 +4,16 @@ import response from "../utils/response";
 import { IReqUser } from "../utils/interface";
 
 export default {
+	async register(req: Request, res: Response) {
+		try {
+			const result = await authService.register(req.body);
+
+			return response.created(res, result, "Akun berhasil dibuat");
+		} catch (error) {
+			return response.error(res, error, "Registrasi gagal");
+		}
+	},
+
 	async login(req: Request, res: Response) {
 		try {
 			const result = await authService.login(req.body);

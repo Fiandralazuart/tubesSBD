@@ -1,10 +1,12 @@
 import { Router } from "express";
 import authMiddleware from "../middleware/auth.middleware";
+import authorizeMiddleware from "../middleware/authorize.middleware";
 import backupController from "../controller/backup.controller";
 
 const router = Router();
 
 router.use(authMiddleware);
+router.use(authorizeMiddleware("ADMIN"));
 
 router.post("/", backupController.createBackup);
 

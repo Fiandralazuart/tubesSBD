@@ -36,3 +36,15 @@ export interface Params {
 	page?: number;
 	limit?: number;
 }
+
+export interface CreateRumahDTO {
+	id_pengguna?: string;
+	nama_properti: string;
+	kota: string;
+	alamat: string;
+	harga_per_malam: number;
+	tipe: TipeRumah;
+	status_publikasi?: boolean;
+}
+
+export type UpdateRumahDTO = Partial<CreateRumahDTO>;

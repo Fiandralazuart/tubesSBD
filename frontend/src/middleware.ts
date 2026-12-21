@@ -3,7 +3,7 @@ import { getToken } from "next-auth/jwt";
 import environment from "./config/environment";
 
 const dashboardByRole: Record<string, string> = {
-	ADMIN: "/admin/users",
+	ADMIN: "/admin/dashboard",
 	PEMILIK: "/owner/dashboard",
 	PENYEWA: "/tenant/dashboard",
 };
@@ -57,7 +57,9 @@ export async function middleware(request: NextRequest) {
 		}
 
 		if (pathname === "/admin") {
-			return NextResponse.redirect(new URL("/admin/users", request.url));
+			return NextResponse.redirect(
+				new URL("/admin/dashboard", request.url),
+			);
 		}
 	}
 

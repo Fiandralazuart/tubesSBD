@@ -19,9 +19,9 @@ const mediaServices = {
         return instance.post(`${endpoint.MEDIA}/upload-multiple`, formData);
     },
 
-    remove: (publicId: string) =>
+    remove: (fileUrl: string) =>
         instance.delete(`${endpoint.MEDIA}/remove`, {
-            data: { publicId },
+            data: { fileUrl },
         }),
 };
 
