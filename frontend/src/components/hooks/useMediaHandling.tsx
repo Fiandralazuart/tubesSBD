@@ -1,15 +1,12 @@
-import uploadServices from "@/services/upload.service";
+import mediaServices from "@/src/services/media.service";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 const useMediaHandling = () => {
 	const uploadFile = async (file: File) => {
-		const formData = new FormData();
-		formData.append("file", file);
-
 		const {
 			data: { data },
-		} = await uploadServices.uploadFile(formData);
+		} = await mediaServices.uploadSingle(file);
 
 		return data;
 	};
@@ -29,7 +26,7 @@ const useMediaHandling = () => {
 	};
 
 	const deleteFile = async (fileUrl: string) => {
-		return await uploadServices.deleteFile({ fileUrl });
+		return await mediaServices.remove(fileUrl);
 	};
 
 	const { mutateAsync: mutateDeleteFile, isPending: isPendingDeleteFile } =

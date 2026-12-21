@@ -2,22 +2,23 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
 import { ArrowUpRight, House } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-type AccountRole = "PENYEWA" | "PEMILIK";
+import useRegister from "./useRegister";
 
 const RegisterView = () => {
 	const router = useRouter();
-	const [role, setRole] = useState<AccountRole>("PENYEWA");
-
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-	};
+	const {
+		register,
+		handleRegister,
+		errors,
+		isPendingRegister,
+		role,
+		setRole,
+	} = useRegister();
 
 	return (
 		<main className="min-h-screen bg-[#f1f1f6] p-3 sm:p-5 lg:p-8">
@@ -46,17 +47,22 @@ const RegisterView = () => {
 							</p>
 						</div>
 
-						<form onSubmit={handleSubmit} className="space-y-4">
+						<form onSubmit={handleRegister} className="space-y-4">
 							<div className="space-y-1.5">
 								<Label htmlFor="name">Full name</Label>
 								<Input
 									id="name"
-									name="name"
+									{...register("nama")}
 									autoComplete="name"
 									placeholder="Your full name"
 									required
 									className="h-[43px] rounded-xl border-0 bg-[#f3f3f6] px-3 text-sm shadow-none"
 								/>
+								{errors.nama && (
+									<p className="text-xs text-red-600">
+										{errors.nama.message}
+									</p>
+								)}
 							</div>
 
 							<div className="grid gap-4 sm:grid-cols-2">
@@ -64,25 +70,35 @@ const RegisterView = () => {
 									<Label htmlFor="email">Email address</Label>
 									<Input
 										id="email"
-										name="email"
+										{...register("surel")}
 										type="email"
 										autoComplete="email"
 										placeholder="you@example.com"
 										required
 										className="h-[43px] rounded-xl border-0 bg-[#f3f3f6] px-3 text-sm shadow-none"
 									/>
+									{errors.surel && (
+										<p className="text-xs text-red-600">
+											{errors.surel.message}
+										</p>
+									)}
 								</div>
 								<div className="space-y-1.5">
 									<Label htmlFor="phone">Phone number</Label>
 									<Input
 										id="phone"
-										name="phone"
+										{...register("no_telepon")}
 										type="tel"
 										autoComplete="tel"
 										placeholder="081234567890"
 										required
 										className="h-[43px] rounded-xl border-0 bg-[#f3f3f6] px-3 text-sm shadow-none"
 									/>
+									{errors.no_telepon && (
+										<p className="text-xs text-red-600">
+											{errors.no_telepon.message}
+										</p>
+									)}
 								</div>
 							</div>
 
@@ -90,7 +106,7 @@ const RegisterView = () => {
 								<Label htmlFor="password">Password</Label>
 								<Input
 									id="password"
-									name="password"
+									{...register("password")}
 									type="password"
 									autoComplete="new-password"
 									minLength={8}
@@ -98,6 +114,11 @@ const RegisterView = () => {
 									required
 									className="h-[43px] rounded-xl border-0 bg-[#f3f3f6] px-3 text-sm shadow-none"
 								/>
+								{errors.password && (
+									<p className="text-xs text-red-600">
+										{errors.password.message}
+									</p>
+								)}
 							</div>
 
 							<div className="space-y-2">
@@ -132,10 +153,12 @@ const RegisterView = () => {
 
 							<Button
 								type="submit"
-								disabled
+								disabled={isPendingRegister}
 								className="h-[43px] w-full rounded-full bg-[#2158f5] text-sm font-semibold text-white"
 							>
-								Create account
+								{isPendingRegister
+									? "Creating account..."
+									: "Create account"}
 								<ArrowUpRight className="ml-1 size-4" />
 							</Button>
 
@@ -150,9 +173,6 @@ const RegisterView = () => {
 								</button>
 							</p>
 
-							<p className="text-center text-xs text-[#737581]">
-								UI preview only. Account creation is not connected yet.
-							</p>
 						</form>
 					</div>
 				</section>

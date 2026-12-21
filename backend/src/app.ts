@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import router from "./routes/api";
+import backupRoutes from "./routes/backup.api";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api", router);
+app.use("/api/backups", backupRoutes);
 
 app.get("/", (_req, res) => {
 	res.status(200).json({

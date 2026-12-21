@@ -36,6 +36,19 @@ export const updatePenggunaSchema = createPenggunaSchema
 		message: "Minimal satu data harus diperbarui",
 	});
 
+export const changePasswordSchema = z
+	.object({
+		kata_sandi_lama: z.string().min(1, "Kata sandi lama wajib diisi"),
+		kata_sandi_baru: z
+			.string()
+			.min(8, "Password minimal 8 karakter")
+			.max(255, "Password terlalu panjang"),
+	})
+	.refine((data) => data.kata_sandi_baru !== data.kata_sandi_lama, {
+		message: "Password baru harus berbeda dari password lama",
+		path: ["kata_sandi_baru"],
+	});
+
 export type CreatePenggunaInput = z.infer<typeof createPenggunaSchema>;
 
 export type UpdatePenggunaInput = z.infer<typeof updatePenggunaSchema>;

@@ -1,115 +1,12 @@
-import { CalendarDays, Search, SlidersHorizontal } from "lucide-react";
+"use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
-
-const rentalColumns = [
-	"TENANT",
-	"PROPERTY",
-	"RENTAL PERIOD",
-	"NIGHTS",
-	"TOTAL",
-	"STATUS",
-	"CREATED",
-];
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import useAdminRentals from "./useAdminRentals";
 
 const RentalsView = () => {
-	return (
-		<>
-			<section className="mb-8 sm:mb-10">
-				<p className="text-xs font-bold tracking-[0.16em] text-blue-700 sm:text-sm">
-					ADMIN WORKSPACE <span className="mx-1 text-slate-400">/</span>{" "}
-					RENTAL MANAGEMENT
-				</p>
-				<h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
-					Rentals
-				</h1>
-				<p className="mt-3 max-w-2xl text-base text-slate-500 sm:text-lg">
-					Review rental periods, payments, and booking statuses.
-				</p>
-			</section>
-
-			<section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-				<div className="flex flex-col gap-5 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-					<div>
-						<h2 className="text-xl font-semibold tracking-tight">
-							Rental records
-						</h2>
-						<p className="mt-1 text-sm text-slate-500">
-							All bookings and their current status.
-						</p>
-					</div>
-
-					<div className="flex flex-col gap-3 sm:flex-row">
-						<div className="relative min-w-0 sm:w-64">
-							<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-							<Input
-								disabled
-								placeholder="Search rentals..."
-								aria-label="Search rentals"
-								className="pl-10"
-							/>
-						</div>
-						<Button variant="outline" disabled>
-							<SlidersHorizontal />
-							Filter status
-						</Button>
-					</div>
-				</div>
-
-				<div className="overflow-x-auto">
-					<Table>
-						<TableHeader>
-							<TableRow className="bg-slate-50 hover:bg-slate-50">
-								{rentalColumns.map((column) => (
-									<TableHead
-										key={column}
-										className="whitespace-nowrap px-5 py-4 text-xs font-semibold tracking-wide text-slate-500"
-									>
-										{column}
-									</TableHead>
-								))}
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							<TableRow>
-								<TableCell
-									colSpan={rentalColumns.length}
-									className="h-72 px-5 text-center"
-								>
-									<div className="mx-auto flex max-w-sm flex-col items-center">
-										<div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-											<CalendarDays className="h-7 w-7" />
-										</div>
-										<p className="font-semibold text-slate-900">
-											No rental records to display
-										</p>
-										<p className="mt-2 text-sm leading-6 text-slate-500">
-											The project seed file has no sample
-											rentals. Records will appear here when
-											rental data is available.
-										</p>
-									</div>
-								</TableCell>
-							</TableRow>
-						</TableBody>
-					</Table>
-				</div>
-				<p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-					UI preview only. Search and status filters are not connected
-					yet.
-				</p>
-			</section>
-		</>
-	);
+	const { rentals, isLoading, remove } = useAdminRentals();
+	return <div className="space-y-6"><div><h1 className="text-4xl font-bold">Rentals</h1><p className="text-slate-500">All rental records from backend.</p></div><div className="overflow-hidden rounded-2xl border bg-white"><Table><TableHeader><TableRow><TableHead>Penyewa</TableHead><TableHead>Properti</TableHead><TableHead>Periode</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader><TableBody>{isLoading ? <TableRow><TableCell colSpan={6}>Memuat...</TableCell></TableRow> : rentals.map((r) => <TableRow key={r.id_sewa}><TableCell>{r.nama_penyewa ?? "-"}</TableCell><TableCell>{r.nama_properti ?? "-"}</TableCell><TableCell>{r.tanggal_mulai} - {r.tanggal_selesai}</TableCell><TableCell>Rp{Number(r.total_harga).toLocaleString("id-ID")}</TableCell><TableCell>{r.status_sewa}</TableCell>	<TableCell><Button size="sm" variant="destructive" onClick={() => window.confirm("Hapus sewa?") && remove.mutate(String(r.id_sewa))}>Hapus</Button></TableCell></TableRow>)}</TableBody></Table></div></div>;
 };
 
 export default RentalsView;

@@ -2,7 +2,7 @@ import { RequestHandler } from "express";
 import { IReqUser } from "../utils/interface";
 import response from "../utils/response";
 
-type UserRole = "ADMIN" | "PEMILIK" | "PENYEWA";
+type UserRole = "ADMIN" | "PEMILIK" | "PENYEWA" | "AUTH";
 
 const authorizeMiddleware = (...allowedRoles: UserRole[]): RequestHandler => {
 	return (req, res, next) => {

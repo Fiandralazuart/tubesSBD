@@ -1,37 +1,46 @@
 {
-	"name": "backend",
-	"version": "1.0.0",
-	"description": "",
-	"main": "index.js",
-	"scripts": {
-		"dev": "tsx watch src/server.ts",
-		"db:schema": "tsx database/script/schema.ts",
-		"db:seed": "tsx database/script/seed.ts",
-		"db:setup": "npm run db:schema && npm run db:seed",
-		"build": "tsc",
-		"start": "node dist/src/server.js"
-	},
-	"keywords": [],
-	"author": "",
-	"license": "ISC",
-	"devDependencies": {
-		"@types/bcrypt": "^6.0.0",
-		"@types/cors": "^2.8.19",
-		"@types/express": "^5.0.6",
-		"@types/jsonwebtoken": "^9.0.10",
-		"@types/node": "^26.6.12",
-		"pino-pretty": "^13.2.0",
-		"tsx": "^4.23.16",
-		"typescript": "^7.0.2"
-	},
-	"dependencies": {
-		"bcrypt": "^6.0.0",
-		"cors": "^2.8.6",
-		"dotenv": "^18.0.10",
-		"express": "^5.3.0",
-		"jsonwebtoken": "^9.0.3",
-		"mysql2": "^3.26.6",
-		"pino": "^10.4.0",
-		"zod": "^4.6.7"
-	}
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "db:schema": "tsx database/script/schema.ts",
+    "db:seed": "tsx database/script/seed.ts",
+    "db:setup": "npm run db:schema && npm run db:seed",
+    "build": "tsc",
+    "start": "node dist/src/server.js",
+    "backup:full": "tsx database/backup/backup.ts full",
+    "backup:binlog": "tsx database/backup/backup.ts binlog",
+    "backup:sync": "tsx database/backup/backup.ts sync",
+    "backup:jadwal": "tsx database/backup/backup.ts jadwal",
+    "restore": "tsx database/backup/restore.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "pino-pretty": "^13.2.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.12.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.6",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  }
 }
