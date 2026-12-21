@@ -218,7 +218,7 @@ const ProfileView = () => {
 										</Label>
 										<Input
 											id="role"
-											value="Penyewa"
+											value="Tenant"
 											readOnly
 											disabled
 											className={inputClass}

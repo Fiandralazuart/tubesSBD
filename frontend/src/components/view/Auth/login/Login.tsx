@@ -254,7 +254,7 @@ const LoginView = () => {
 
           <Image
             src="/images/renthouse-login-villa.jpg"
-            alt="Villa tropis dengan kolam renang"
+            alt="Tropical villa with a swimming pool"
             fill
             priority
             sizes="(min-width: 1280px) 47vw, (min-width: 1024px) 38vw, 100vw"

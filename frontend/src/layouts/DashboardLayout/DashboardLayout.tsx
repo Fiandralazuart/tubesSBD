@@ -53,12 +53,12 @@ const DashboardLayout = ({
 	}
 
 	return (
-		<div className="flex h-screen overflow-hidden bg-slate-50">
+		<div className="flex h-screen overflow-hidden bg-[#f5f4f8] text-slate-950">
 			<DashboardLayoutSidebar sidebarItems={sidebarItems} isOpen={isOpen} />
 
 			<main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-				<header className="sticky top-0 z-20 border-b bg-white">
-					<div className="flex h-20 items-center justify-between px-8">
+				<header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white">
+					<div className="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between px-5 sm:px-8">
 						<div className="flex flex-1 items-center gap-3">
 							<Button
 								size="icon"
@@ -80,25 +80,31 @@ const DashboardLayout = ({
 					</div>
 				</header>
 
-				<div className="min-w-0 flex-1 overflow-y-auto p-8 py-4">
-					<div className="flex items-center justify-between">
-						<div>
-							<h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+				<div className="min-w-0 flex-1 overflow-y-auto">
+					<div className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
+						<div className="flex items-center justify-between gap-5">
+							<div>
+								<h1 className="text-3xl font-extrabold tracking-tight">
+									{title}
+								</h1>
 
-							{description && (
-								<p className="mt-2 text-muted-foreground">{description}</p>
+								{description && (
+									<p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+										{description}
+									</p>
+								)}
+							</div>
+
+							{status && (
+								<div className="flex items-center gap-2 text-sm font-medium text-emerald-600">
+									<div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+									<span>{status}</span>
+								</div>
 							)}
 						</div>
 
-						{status && (
-							<div className="flex items-center gap-2 text-sm font-medium text-emerald-600">
-								<div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-								<span>{status}</span>
-							</div>
-						)}
+						<div className="mt-8">{children}</div>
 					</div>
-
-					<div className="mt-8">{children}</div>
 				</div>
 			</main>
 		</div>

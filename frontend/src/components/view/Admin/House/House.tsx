@@ -10,12 +10,12 @@ import useAdminProperties, {
 } from "./useAdminProperties";
 
 const columns: Column<AdminProperty>[] = [
-	{ key: "nama_properti", title: "Nama" },
+	{ key: "nama_properti", title: "Name" },
 	{ key: "id_pengguna", title: "Owner ID" },
-	{ key: "kota", title: "Kota" },
-	{ key: "harga_per_malam", title: "Harga" },
+	{ key: "kota", title: "City" },
+	{ key: "harga_per_malam", title: "Price" },
 	{ key: "status_publikasi", title: "Status" },
-	{ key: "actions", title: "Aksi", className: "text-right" },
+	{ key: "actions", title: "Actions", className: "text-right" },
 ];
 
 const PropertiesView = () => {
@@ -34,11 +34,11 @@ const PropertiesView = () => {
 	const debounce = useDebounce();
 
 	const addProperty = () => {
-		const id_pengguna = window.prompt("ID pemilik");
-		const nama_properti = window.prompt("Nama properti");
-		const kota = window.prompt("Kota");
-		const alamat = window.prompt("Alamat");
-		const harga = window.prompt("Harga per malam");
+		const id_pengguna = window.prompt("Owner ID");
+		const nama_properti = window.prompt("Property name");
+		const kota = window.prompt("City");
+		const alamat = window.prompt("Address");
+		const harga = window.prompt("Price per night");
 
 		if (id_pengguna && nama_properti && kota && alamat && harga) {
 			create.mutate({
@@ -54,9 +54,9 @@ const PropertiesView = () => {
 	};
 
 	const editProperty = (property: AdminProperty) => {
-		const nama_properti = window.prompt("Nama properti", property.nama_properti);
+		const nama_properti = window.prompt("Property name", property.nama_properti);
 		const harga = window.prompt(
-			"Harga per malam",
+			"Price per night",
 			String(property.harga_per_malam),
 		);
 
@@ -94,11 +94,11 @@ const PropertiesView = () => {
 							size="sm"
 							variant="destructive"
 							onClick={() =>
-								window.confirm("Hapus properti?") &&
+								window.confirm("Delete property?") &&
 								remove.mutate(property.id)
 							}
 						>
-							Hapus
+							Delete
 						</Button>
 					</div>
 				);

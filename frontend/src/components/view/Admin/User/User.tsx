@@ -27,7 +27,7 @@ const UsersView = () => {
 
 	const openEditUser = (user: User) => {
 		const role = window.prompt(
-			"Role baru (ADMIN, PEMILIK, PENYEWA)",
+			"New role (ADMIN, OWNER, TENANT)",
 			user.role,
 		);
 
@@ -72,8 +72,8 @@ const UsersView = () => {
 
 				const roleLabel = {
 					ADMIN: "Admin",
-					PEMILIK: "Pemilik",
-					PENYEWA: "Penyewa",
+					PEMILIK: "Owner",
+					PENYEWA: "Tenant",
 				};
 
 				return (
@@ -113,7 +113,7 @@ const UsersView = () => {
 
 								<DropdownMenuItem
 									onClick={() => {
-										if (window.confirm(`Hapus ${user.name}?`)) {
+										if (window.confirm(`Delete ${user.name}?`)) {
 											remove.mutate(user.id);
 										}
 									}}
@@ -165,12 +165,12 @@ const UsersView = () => {
 				}
 				addLabel="Add user"
 				onAdd={() => {
-					const name = window.prompt("Nama lengkap");
+					const name = window.prompt("Full name");
 					const email = window.prompt("Email");
-					const phone = window.prompt("Nomor telepon");
-					const password = window.prompt("Password minimal 8 karakter");
+					const phone = window.prompt("Phone number");
+					const password = window.prompt("Password (minimum 8 characters)");
 					const role = window.prompt(
-						"Role (ADMIN, PEMILIK, PENYEWA)",
+						"Role (ADMIN, OWNER, TENANT)",
 						"PENYEWA",
 					);
 

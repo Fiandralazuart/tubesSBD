@@ -46,17 +46,17 @@ const adminNavigation = [
 		icon: LayoutDashboard,
 	},
 	{
-		label: "Manajemen Pengguna",
+		label: "User Management",
 		href: "/admin/users",
 		icon: Users,
 	},
 	{
-		label: "Manajemen Properti",
+		label: "Property Management",
 		href: "/admin/houses",
 		icon: Building2,
 	},
 	{
-		label: "Manajemen Penyewaan",
+		label: "Rental Management",
 		href: "/admin/rentals",
 		icon: ClipboardList,
 	},
@@ -161,7 +161,11 @@ export default function AdminWorkspaceShell({
 							<p className="text-xs text-slate-400">
 								{userRole === "ADMIN"
 									? "Administrator"
-									: userRole.toLowerCase()}
+									: userRole === "PEMILIK"
+										? "Owner"
+										: userRole === "PENYEWA"
+											? "Tenant"
+											: userRole}
 							</p>
 						</div>
 					</div>

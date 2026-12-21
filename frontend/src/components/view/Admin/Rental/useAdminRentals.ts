@@ -31,11 +31,11 @@ const useAdminRentals = () => {
 	const remove = useMutation({
 		mutationFn: (id: string) => sewaServices.deleteSewa(id),
 		onSuccess: () => {
-			toast.success("Sewa dihapus");
+			toast.success("Rental deleted");
 			queryClient.invalidateQueries({ queryKey: ["admin", "rentals"] });
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Gagal menghapus sewa")),
+			toast.error(getErrorMessage(error, "Failed to delete rental")),
 	});
 
 	return {

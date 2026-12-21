@@ -5,15 +5,16 @@ import DataTable from "@/src/components/common/DataTable";
 import { Column } from "@/src/components/common/DataTable/types";
 import useDebounce from "@/src/components/hooks/useDebounce";
 import { formatCurrency, formatDateRange } from "@/src/lib/format";
+import RentalStatusBadge from "@/src/components/common/RentalStatusBadge";
 import useAdminRentals, { AdminRental } from "./useAdminRentals";
 
 const columns: Column<AdminRental>[] = [
-	{ key: "nama_penyewa", title: "Penyewa" },
-	{ key: "nama_properti", title: "Properti" },
-	{ key: "tanggal_mulai", title: "Periode" },
+	{ key: "nama_penyewa", title: "Tenant" },
+	{ key: "nama_properti", title: "Property" },
+	{ key: "tanggal_mulai", title: "Period" },
 	{ key: "total_harga", title: "Total" },
 	{ key: "status_sewa", title: "Status" },
-	{ key: "actions", title: "Aksi", className: "text-right" },
+	{ key: "actions", title: "Actions", className: "text-right" },
 ];
 
 const RentalsView = () => {
@@ -38,6 +39,8 @@ const RentalsView = () => {
 				return formatDateRange(rental.tanggal_mulai, rental.tanggal_selesai);
 			case "total_harga":
 				return formatCurrency(Number(rental.total_harga));
+			case "status_sewa":
+				return <RentalStatusBadge status={rental.status_sewa} />;
 			case "actions":
 				return (
 					<div className="flex justify-end">
@@ -45,11 +48,11 @@ const RentalsView = () => {
 							size="sm"
 							variant="destructive"
 							onClick={() =>
-								window.confirm("Hapus sewa?") &&
+								window.confirm("Delete rental?") &&
 								remove.mutate(rental.id)
 							}
 						>
-							Hapus
+							Delete
 						</Button>
 					</div>
 				);

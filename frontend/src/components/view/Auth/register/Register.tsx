@@ -180,7 +180,7 @@ const RegisterView = () => {
 				<aside className="relative hidden min-h-[650px] overflow-hidden rounded-[24px] bg-[#e6e1d8] lg:block">
 					<Image
 						src="/images/renthouse-login-villa.jpg"
-						alt="Villa tropis dengan kolam renang"
+						alt="Tropical villa with a swimming pool"
 						fill
 						priority
 						sizes="(min-width: 1280px) 47vw, (min-width: 1024px) 38vw, 100vw"
