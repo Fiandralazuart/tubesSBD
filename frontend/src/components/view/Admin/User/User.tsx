@@ -1,8 +1,8 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,10 +11,12 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import DataTable from "@/src/components/common/DataTable";
-import { COLUMN_USER } from "./User.constant";
 import useDebounce from "@/src/components/hooks/useDebounce";
 import useQueryParams from "@/src/components/hooks/useQueryParams";
+
+import { COLUMN_USER } from "./User.constant";
 import useUser from "./useUser";
 import { User } from "@/src/types/user";
 
@@ -109,7 +111,7 @@ const UsersView = () => {
 										setSelectedUser(user);
 										setOpenDeleteUser(true);
 									}}
-									className="text-red-600"
+									className="text-red-600 focus:text-red-600"
 								>
 									Delete
 								</DropdownMenuItem>
@@ -145,8 +147,8 @@ const UsersView = () => {
 				addLabel="Add User"
 				onAdd={() => setOpenAddUser(true)}
 				totalData={meta?.totalData}
-				page={meta?.page}
-				totalPage={meta?.totalPage}
+				page={meta?.page ?? 1}
+				totalPage={meta?.totalPage ?? 1}
 				limit={limit}
 				onLimitChange={(value) =>
 					updateQuery({
@@ -161,19 +163,21 @@ const UsersView = () => {
 				}
 			/>
 
-			{/* <AddUserModal
-				open={openAddUser}
-				onOpenChange={setOpenAddUser}
-				refetchUser={refetchUser}
-			/>
+			{/* 
+            <AddUserModal
+                open={openAddUser}
+                onOpenChange={setOpenAddUser}
+                refetchUser={refetchUser}
+            />
 
-			<DeleteUserModal
-				open={openDeleteUser}
-				onOpenChange={setOpenDeleteUser}
-				refetchUser={refetchUser}
-				id={selectedUser?.id_pengguna ?? ""}
-				name={selectedUser?.nama ?? ""}
-			/> */}
+            <DeleteUserModal
+                open={openDeleteUser}
+                onOpenChange={setOpenDeleteUser}
+                refetchUser={refetchUser}
+                id={selectedUser?.id_pengguna ?? ""}
+                name={selectedUser?.nama ?? ""}
+            />
+            */}
 		</>
 	);
 };
