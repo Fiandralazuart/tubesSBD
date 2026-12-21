@@ -40,12 +40,6 @@ export interface UpdatePenggunaDTO {
 	peran?: PenggunaRole;
 }
 
-// DTO untuk mengganti kata sandi
-export interface ChangePasswordDTO {
-	kata_sandi_lama: string;
-	kata_sandi_baru: string;
-}
-
 export interface Params {
 	search?: string;
 	page?: number;
