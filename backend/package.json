@@ -9,7 +9,12 @@
     "db:seed": "tsx database/script/seed.ts",
     "db:setup": "npm run db:schema && npm run db:seed",
     "build": "tsc",
-    "start": "node dist/src/server.js"
+    "start": "node dist/src/server.js",
+    "backup:full": "tsx database/backup/backup.ts full",
+    "backup:binlog": "tsx database/backup/backup.ts binlog",
+    "backup:sync": "tsx database/backup/backup.ts sync",
+    "backup:jadwal": "tsx database/backup/backup.ts jadwal",
+    "restore": "tsx database/backup/restore.ts"
   },
   "keywords": [],
   "author": "",
