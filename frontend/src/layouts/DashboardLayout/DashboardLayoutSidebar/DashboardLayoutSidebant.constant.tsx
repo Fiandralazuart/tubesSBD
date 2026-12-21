@@ -101,6 +101,12 @@ export const tenantSidebar: SidebarItem[] = [
 		icon: Search,
 	},
 	{
+		key: "rentals",
+		label: "Penyewaan Saya",
+		href: "/tenant/rentals",
+		icon: ClipboardList,
+	},
+	{
 		key: "history",
 		label: "Riwayat Penyewaan",
 		href: "/tenant/history",
