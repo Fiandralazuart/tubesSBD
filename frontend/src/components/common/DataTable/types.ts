@@ -21,6 +21,11 @@ export interface DataTableProps<T> {
 	onSearch?: (value: string) => void;
 	searchPlaceholder?: string;
 
+	// Elemen tambahan di samping kolom pencarian (contoh: filter status)
+	toolbar?: ReactNode;
+	// Elemen di sisi kanan toolbar (contoh: jumlah data)
+	summary?: ReactNode;
+
 	addLabel?: string;
 	onAdd?: () => void;
 
@@ -33,4 +38,14 @@ export interface DataTableProps<T> {
 	onLimitChange?: (value: number) => void;
 
 	onPageChange?: (page: number) => void;
+
+	// "default": tampilan bawaan (admin). "soft": tampilan card bulat (tenant).
+	variant?: "default" | "soft";
+	// Nama data pada ringkasan footer, contoh: "rentals" -> "Showing 1–10 of 25 rentals"
+	itemLabel?: string;
+	// Tampilkan pilihan jumlah baris per halaman (default: true)
+	showLimit?: boolean;
+	// Pesan saat data kosong
+	emptyMessage?: string;
+	className?: string;
 }
