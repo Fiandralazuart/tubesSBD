@@ -53,24 +53,29 @@ CREATE USER 'test_pemilik' @'localhost' IDENTIFIED BY 'Pemilik123';
 CREATE USER 'test_penyewa' @'localhost' IDENTIFIED BY 'Penyewa123';
 -- Akun login
 CREATE USER 'auth_account' @'localhost' IDENTIFIED BY 'Auth123';
+CREATE USER IF NOT EXISTS 'backup_account' @'%' IDENTIFIED BY 'PasswordBackup123!';
+GRANT SELECT,
+	SHOW VIEW,
+	TRIGGER,
+	EVENT ON renthouse_db.* TO 'backup_account' @'%';
+GRANT RELOAD,
+	REPLICATION CLIENT,
+	REPLICATION SLAVE,
+	SHOW_ROUTINE ON *.* TO 'backup_account' @'%';
 GRANT SELECT (
-    id_pengguna,
-    surel,
-    kata_sandi,
-    peran
-)
-ON renthouse_db.pengguna
-TO 'auth_account'@'localhost';
+		id_pengguna,
+		nama,
+		surel,
+		kata_sandi,
+		peran,
+		no_telepon,
+		alamat
+	) ON renthouse_db.pengguna TO 'auth_account' @'localhost';
 -- Hubungkan akun dengan role
 GRANT 'admin' TO 'test_admin' @'localhost';
 GRANT 'pemilik' TO 'test_pemilik' @'localhost';
 GRANT 'penyewa' TO 'test_penyewa' @'localhost';
 -- default
-SET DEFAULT ROLE 'admin'
-TO 'test_admin'@'localhost';
-
-SET DEFAULT ROLE 'pemilik'
-TO 'test_pemilik'@'localhost';
-
-SET DEFAULT ROLE 'penyewa'
-TO 'test_penyewa'@'localhost';
+SET DEFAULT ROLE 'admin' TO 'test_admin' @'localhost';
+SET DEFAULT ROLE 'pemilik' TO 'test_pemilik' @'localhost';
+SET DEFAULT ROLE 'penyewa' TO 'test_penyewa' @'localhost';

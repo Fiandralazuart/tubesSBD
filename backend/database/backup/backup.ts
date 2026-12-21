@@ -351,7 +351,6 @@ async function jadwal() {
 	);
 
 	// full pertama langsung dibuat supaya binlog punya titik awal
-	await jalankan("full", fullBackup);
 	setInterval(() => void jalankan("full", fullBackup), fullMenit * 60_000);
 	setInterval(() => void jalankan("binlog", binlogBackup), binlogMenit * 60_000);
 
