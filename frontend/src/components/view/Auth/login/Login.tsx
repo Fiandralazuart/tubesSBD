@@ -3,6 +3,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   ArrowUpRight,
   Eye,
@@ -15,6 +16,14 @@ import useLogin from "./useLogin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const LoginView = () => {
   const {
@@ -28,6 +37,8 @@ const LoginView = () => {
   } = useLogin();
 
   const router = useRouter();
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [recoveryPreview, setRecoveryPreview] = useState(false);
 
   return (
     <main className="min-h-screen bg-[#f1f1f6] p-3 sm:p-5 lg:p-8">
@@ -164,9 +175,7 @@ const LoginView = () => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    router.push("/auth/forgot-password")
-                  }
+                  onClick={() => setForgotPasswordOpen(true)}
                   className="font-semibold text-[#2158f5] hover:underline"
                 >
                   Forgot password?
@@ -266,6 +275,57 @@ const LoginView = () => {
         </aside>
 
       </div>
+
+      <Dialog
+        open={forgotPasswordOpen}
+        onOpenChange={(open) => {
+          setForgotPasswordOpen(open);
+          if (!open) {
+            setRecoveryPreview(false);
+          }
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-[520px] rounded-[26px] p-7 sm:p-8"
+        >
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-extrabold tracking-tight">
+              Forgot password?
+            </DialogTitle>
+            <DialogDescription className="text-base leading-6 text-[#666875]">
+              Use the selected demo account to preview recovery.
+            </DialogDescription>
+          </DialogHeader>
+
+          {recoveryPreview && (
+            <p
+              role="status"
+              className="rounded-xl bg-[#eef3ff] px-4 py-3 text-sm text-[#2158f5]"
+            >
+              Recovery preview only. No reset link was sent.
+            </p>
+          )}
+
+          <DialogFooter className="mx-0 mb-0 flex-col items-start gap-3 border-0 bg-transparent p-0 sm:flex-col">
+            <Button
+              type="button"
+              onClick={() => setRecoveryPreview(true)}
+              className="h-11 w-fit rounded-full bg-[#2158f5] px-6 text-sm font-semibold text-white hover:bg-[#1749df]"
+            >
+              Send reset link
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setForgotPasswordOpen(false)}
+              className="h-11 w-fit rounded-full px-6"
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
     </main>
   );

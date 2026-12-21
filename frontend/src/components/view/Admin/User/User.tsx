@@ -5,6 +5,15 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,11 +35,30 @@ const UsersView = () => {
 	const { search, limit, updateQuery } = useQueryParams();
 
 	const debounce = useDebounce();
-	const router = useRouter();
 
 	const [openAddUser, setOpenAddUser] = useState(false);
 	const [openDeleteUser, setOpenDeleteUser] = useState(false);
+	const [editUserOpen, setEditUserOpen] = useState(false);
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
+	const [editRole, setEditRole] = useState<User["role"]>("PENYEWA");
+	const [accountStatus, setAccountStatus] = useState<
+		"Active" | "Inactive"
+	>("Active");
+	const [editRoleOpen, setEditRoleOpen] = useState(false);
+
+	const openEditUser = (user: User) => {
+		setSelectedUser(user);
+		setEditUserOpen(true);
+		setEditRole(user.role);
+		setAccountStatus("Active");
+		setEditRoleOpen(false);
+	};
+
+	const closeEditUser = () => {
+		setEditUserOpen(false);
+		setSelectedUser(null);
+		setEditRoleOpen(false);
+	};
 
 	const renderCell = (user: User, key: keyof User | "actions") => {
 		switch (key) {
@@ -48,15 +76,12 @@ const UsersView = () => {
 
 						<div className="min-w-0">
 							<p className="font-medium text-slate-900">{user.name}</p>
-							<p className="truncate text-xs text-muted-foreground">
+							<p className="truncate text-sm text-muted-foreground">
 								{user.email}
 							</p>
 						</div>
 					</div>
 				);
-
-			case "email":
-				return <div className="text-sm text-slate-600">{user.email}</div>;
 
 			case "role": {
 				const roleStyle = {
@@ -101,7 +126,7 @@ const UsersView = () => {
 
 							<DropdownMenuContent align="end">
 								<DropdownMenuItem
-									onClick={() => router.push(`/admin/users/${user.id}`)}
+									onClick={() => openEditUser(user)}
 								>
 									Edit
 								</DropdownMenuItem>
@@ -127,15 +152,28 @@ const UsersView = () => {
 
 	return (
 		<>
+			<section className="mb-8 sm:mb-10">
+				<p className="text-xs font-bold tracking-[0.16em] text-blue-700 sm:text-sm">
+					ADMIN WORKSPACE <span className="mx-1 text-slate-400">/</span>{" "}
+					USER MANAGEMENT
+				</p>
+				<h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
+					Users
+				</h1>
+				<p className="mt-3 max-w-2xl text-base text-slate-500 sm:text-lg">
+					Manage user accounts, roles, and access across RentHouse.
+				</p>
+			</section>
+
 			<DataTable
-				title="User Management"
-				description="Manage accounts, access levels, and user information across Renthouse."
+				title="User directory"
+				description="Browse and manage the accounts registered on RentHouse."
 				data={dataUser ?? []}
 				columns={COLUMN_USER}
 				renderCell={renderCell}
 				loading={isLoadingUser}
 				search={search}
-				searchPlaceholder="Search users..."
+				searchPlaceholder="Search by name or email..."
 				onSearch={(value) =>
 					debounce(() => {
 						updateQuery({
@@ -144,7 +182,7 @@ const UsersView = () => {
 						});
 					}, 500)
 				}
-				addLabel="Add User"
+				addLabel="Add user"
 				onAdd={() => setOpenAddUser(true)}
 				totalData={meta?.totalData}
 				page={meta?.page ?? 1}
