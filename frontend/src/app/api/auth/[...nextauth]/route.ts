@@ -69,11 +69,17 @@ const authOptions: NextAuthOptions = {
 	],
 
 	callbacks: {
-		async jwt({ token, user }) {
+		async jwt({ token, user, trigger, session }) {
 			if (user) {
 				token.id = user.id;
 				token.role = user.role;
 				token.accessToken = user.accessToken;
+			}
+
+			// Dipanggil dari useSession().update() setelah profil diperbarui
+			if (trigger === "update" && session) {
+				if (typeof session.name === "string") token.name = session.name;
+				if (typeof session.email === "string") token.email = session.email;
 			}
 
 			return token;

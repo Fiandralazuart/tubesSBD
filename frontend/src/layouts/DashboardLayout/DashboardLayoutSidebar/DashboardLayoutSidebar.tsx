@@ -39,6 +39,8 @@ export default function DashboardLayoutSidebar({
 			ADMINISTRATOR: "Administrator",
 			OWNER: "Pemilik",
 			TENANT: "Penyewa",
+			PEMILIK: "Pemilik",
+			PENYEWA: "Penyewa",
 		};
 
 		const normalizedRole = role.toUpperCase();
