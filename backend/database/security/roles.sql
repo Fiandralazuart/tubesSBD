@@ -137,3 +137,8 @@ GRANT SELECT,
 GRANT CREATE,
 	DROP ON *.* TO 'backup_account' @'%';
 GRANT ALL PRIVILEGES ON renthouse_pulih.* TO 'backup_account' @'%';
+GRANT ALL PRIVILEGES
+ON renthouse_db.*
+TO 'backup_account'@'%';
+
+FLUSH PRIVILEGES;
