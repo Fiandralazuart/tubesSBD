@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import authService from "../services/auth.service";
 import response from "../utils/response";
+import { IReqUser } from "../utils/interface";
 
 export default {
 	async login(req: Request, res: Response) {
@@ -14,6 +15,30 @@ export default {
 			return response.success(res, result, "Login berhasil");
 		} catch (error) {
 			return response.error(res, error, "Login gagal");
+		}
+	},
+
+	async aboutMe(req: IReqUser, res: Response) {
+		try {
+			if (!req.user) {
+				return response.unauthorized(res, "Unauthorized");
+			}
+
+			const result = await authService.aboutMe({
+				id_pengguna: req.user.id_pengguna,
+			});
+
+			if (!result) {
+				return response.notFound(res, "Akun tidak ditemukan");
+			}
+
+			return response.success(
+				res,
+				result,
+				"Berhasil mendapatkan informasi akun",
+			);
+		} catch (error) {
+			return response.error(res, error, "Gagal mendapatkan informasi akun");
 		}
 	},
 };

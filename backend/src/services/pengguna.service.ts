@@ -3,49 +3,49 @@ import { Pool } from "mysql2/promise";
 import activityLogService from "./activityLog.service";
 
 export interface Pengguna {
-	id_pengguna: string;
-	nama: string;
-	surel: string;
-	no_telepon: string;
-	alamat: string | null;
-	peran: "ADMIN" | "PEMILIK" | "PENYEWA";
-	dibuat_pada: Date;
+  id_pengguna: string;
+  nama: string;
+  surel: string;
+  no_telepon: string;
+  alamat: string | null;
+  peran: "ADMIN" | "PEMILIK" | "PENYEWA";
+  dibuat_pada: Date;
 }
 
 interface PenggunaInput {
-	nama: string;
-	surel: string;
-	kata_sandi: string;
-	no_telepon: string;
-	alamat?: string | null;
-	peran: "ADMIN" | "PEMILIK" | "PENYEWA";
+  nama: string;
+  surel: string;
+  kata_sandi: string;
+  no_telepon: string;
+  alamat?: string | null;
+  peran: "ADMIN" | "PEMILIK" | "PENYEWA";
 }
 
 const roleValid = ["ADMIN", "PEMILIK", "PENYEWA"];
 
 class PenggunaService {
-	async getAll(
-		params: { search: string; page: number; limit: number },
-		db: Pool,
-	) {
-		const { search, page, limit } = params;
-		const offset = (page - 1) * limit;
+  async getAll(
+    params: { search: string; page: number; limit: number },
+    db: Pool,
+  ) {
+    const { search, page, limit } = params;
+    const offset = (page - 1) * limit;
 
-		const where = search
-			? `WHERE nama LIKE ?
+    const where = search
+      ? `WHERE nama LIKE ?
                OR surel LIKE ?
                OR no_telepon LIKE ?
                OR peran LIKE ?`
-			: "";
+      : "";
 
-		const searchValue = `%${search}%`;
+    const searchValue = `%${search}%`;
 
-		const values = search
-			? [searchValue, searchValue, searchValue, searchValue]
-			: [];
+    const values = search
+      ? [searchValue, searchValue, searchValue, searchValue]
+      : [];
 
-		const [rows] = await db.execute<RowDataPacket[]>(
-			`SELECT
+    const [rows] = await db.execute<RowDataPacket[]>(
+      `SELECT
                 id_pengguna,
                 nama,
                 surel,
@@ -57,25 +57,25 @@ class PenggunaService {
              ${where}
              ORDER BY dibuat_pada DESC
              LIMIT ? OFFSET ?`,
-			[...values, limit, offset],
-		);
+      [...values, limit, offset],
+    );
 
-		const [countRows] = await db.execute<RowDataPacket[]>(
-			`SELECT COUNT(*) AS totalData
+    const [countRows] = await db.execute<RowDataPacket[]>(
+      `SELECT COUNT(*) AS totalData
              FROM pengguna
              ${where}`,
-			values,
-		);
+      values,
+    );
 
-		return {
-			data: rows,
-			totalData: Number(countRows[0]?.totalData ?? 0),
-		};
-	}
+    return {
+      data: rows,
+      totalData: Number(countRows[0]?.totalData ?? 0),
+    };
+  }
 
-	async getById(id: string, db: Pool): Promise<Pengguna | null> {
-		const [rows] = await db.execute<RowDataPacket[]>(
-			`SELECT
+  async getById(id: string, db: Pool): Promise<Pengguna | null> {
+    const [rows] = await db.execute<RowDataPacket[]>(
+      `SELECT
                 id_pengguna,
                 nama,
                 surel,
@@ -85,23 +85,23 @@ class PenggunaService {
                 dibuat_pada
              FROM pengguna
              WHERE id_pengguna = ?`,
-			[id],
-		);
+      [id],
+    );
 
-		const pengguna = rows[0];
-		return pengguna ? (pengguna as Pengguna) : null;
-	}
+    const pengguna = rows[0];
+    return pengguna ? (pengguna as Pengguna) : null;
+  }
 
-	async create(data: PenggunaInput, db: Pool,): Promise<string> {
-		this.validateInput(data);
+  async create(data: PenggunaInput, db: Pool): Promise<string> {
+    this.validateInput(data);
 
-		const connection = await db.getConnection();
+    const connection = await db.getConnection();
 
-		try {
-			await connection.beginTransaction();
+    try {
+      await connection.beginTransaction();
 
-			const [result] = await connection.execute<ResultSetHeader>(
-				`INSERT INTO pengguna (
+      const [result] = await connection.execute<ResultSetHeader>(
+        `INSERT INTO pengguna (
                     nama,
                     surel,
                     kata_sandi,
@@ -109,199 +109,199 @@ class PenggunaService {
                     alamat,
                     peran
                 ) VALUES (?, ?, ?, ?, ?, ?)`,
-				[
-					data.nama,
-					data.surel,
-					data.kata_sandi,
-					data.no_telepon,
-					data.alamat ?? null,
-					data.peran,
-				],
-			);
+        [
+          data.nama,
+          data.surel,
+          data.kata_sandi,
+          data.no_telepon,
+          data.alamat ?? null,
+          data.peran,
+        ],
+      );
 
-			const id = String(result.insertId);
+      const id = String(result.insertId);
 
-			await activityLogService.create(
-				{
-					id_pengguna: id,
-					aktivitas: `Menambahkan pengguna ${data.nama}`,
-					tabel_terkait: "pengguna",
-					id_data: id,
-				},
-				db
-			);
+      await activityLogService.create(
+        {
+          id_pengguna: id,
+          aktivitas: `Menambahkan pengguna ${data.nama}`,
+          tabel_terkait: "pengguna",
+          id_data: id,
+        },
+        connection,
+      );
 
-			await connection.commit();
+      await connection.commit();
 
-			return id;
-		} catch (error) {
-			await connection.rollback();
-			throw error;
-		} finally {
-			connection.release();
-		}
-	}
+      return id;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
 
-	async update(
-		id: string,
-		data: Partial<PenggunaInput>,
-		actorId: string,
-		db: Pool,
-	): Promise<boolean> {
-		const allowedFields = [
-			"nama",
-			"surel",
-			"kata_sandi",
-			"no_telepon",
-			"alamat",
-			"peran",
-		] as const;
+  async update(
+    id: string,
+    data: Partial<PenggunaInput>,
+    actorId: string,
+    db: Pool,
+  ): Promise<boolean> {
+    const allowedFields = [
+      "nama",
+      "surel",
+      "kata_sandi",
+      "no_telepon",
+      "alamat",
+      "peran",
+    ] as const;
 
-		const fields: string[] = [];
-		const values: ExecuteValues[] = [];
+    const fields: string[] = [];
+    const values: ExecuteValues[] = [];
 
-		for (const field of allowedFields) {
-			const value = data[field];
+    for (const field of allowedFields) {
+      const value = data[field];
 
-			if (value !== undefined) {
-				fields.push(`${field} = ?`);
-				values.push(value);
-			}
-		}
+      if (value !== undefined) {
+        fields.push(`${field} = ?`);
+        values.push(value);
+      }
+    }
 
-		if (fields.length === 0) {
-			throw new Error("Tidak ada data yang diperbarui");
-		}
+    if (fields.length === 0) {
+      throw new Error("Tidak ada data yang diperbarui");
+    }
 
-		if (data.peran && !roleValid.includes(data.peran)) {
-			throw new Error("Peran tidak valid");
-		}
+    if (data.peran && !roleValid.includes(data.peran)) {
+      throw new Error("Peran tidak valid");
+    }
 
-		if (data.surel && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.surel)) {
-			throw new Error("Format email tidak valid");
-		}
+    if (data.surel && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.surel)) {
+      throw new Error("Format email tidak valid");
+    }
 
-		const connection = await db.getConnection();
+    const connection = await db.getConnection();
 
-		try {
-			await connection.beginTransaction();
+    try {
+      await connection.beginTransaction();
 
-			const [rows] = await connection.execute<RowDataPacket[]>(
-				`SELECT id_pengguna, nama
+      const [rows] = await connection.execute<RowDataPacket[]>(
+        `SELECT id_pengguna, nama
                  FROM pengguna
                  WHERE id_pengguna = ?
                  FOR UPDATE`,
-				[id],
-			);
+        [id],
+      );
 
-			const pengguna = rows[0];
+      const pengguna = rows[0];
 
-			if (!pengguna) {
-				await connection.rollback();
-				return false;
-			}
+      if (!pengguna) {
+        await connection.rollback();
+        return false;
+      }
 
-			values.push(id);
+      values.push(id);
 
-			const [result] = await connection.execute<ResultSetHeader>(
-				`UPDATE pengguna
+      const [result] = await connection.execute<ResultSetHeader>(
+        `UPDATE pengguna
                  SET ${fields.join(", ")}
                  WHERE id_pengguna = ?`,
-				values,
-			);
+        values,
+      );
 
-			if (result.affectedRows > 0) {
-				await activityLogService.create(
-					{
-						id_pengguna: actorId,
-						aktivitas: `Memperbarui data pengguna ${pengguna.nama}`,
-						tabel_terkait: "pengguna",
-						id_data: id,
-					},
-					db,
-				);
-			}
+      if (result.affectedRows > 0) {
+        await activityLogService.create(
+          {
+            id_pengguna: actorId,
+            aktivitas: `Memperbarui data pengguna ${pengguna.nama}`,
+            tabel_terkait: "pengguna",
+            id_data: id,
+          },
+          connection,
+        );
+      }
 
-			await connection.commit();
+      await connection.commit();
 
-			return result.affectedRows > 0;
-		} catch (error) {
-			await connection.rollback();
-			throw error;
-		} finally {
-			connection.release();
-		}
-	}
+      return result.affectedRows > 0;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
 
-	async delete(id: string, actorId: string, db: Pool): Promise<boolean> {
-		const connection = await db.getConnection();
+  async delete(id: string, actorId: string, db: Pool): Promise<boolean> {
+    const connection = await db.getConnection();
 
-		try {
-			await connection.beginTransaction();
+    try {
+      await connection.beginTransaction();
 
-			const [rows] = await connection.execute<RowDataPacket[]>(
-				`SELECT id_pengguna, nama
+      const [rows] = await connection.execute<RowDataPacket[]>(
+        `SELECT id_pengguna, nama
                  FROM pengguna
                  WHERE id_pengguna = ?
                  FOR UPDATE`,
-				[id],
-			);
+        [id],
+      );
 
-			const pengguna = rows[0];
+      const pengguna = rows[0];
 
-			if (!pengguna) {
-				await connection.rollback();
-				return false;
-			}
+      if (!pengguna) {
+        await connection.rollback();
+        return false;
+      }
 
-			const [result] = await connection.execute<ResultSetHeader>(
-				`DELETE FROM pengguna
+      const [result] = await connection.execute<ResultSetHeader>(
+        `DELETE FROM pengguna
                  WHERE id_pengguna = ?`,
-				[id],
-			);
+        [id],
+      );
 
-			if (result.affectedRows > 0) {
-				await activityLogService.create(
-					{
-						id_pengguna: actorId,
-						aktivitas: `Menghapus pengguna ${pengguna.nama}`,
-						tabel_terkait: "pengguna",
-						id_data: id,
-					},
-					db,
-				);
-			}
+      if (result.affectedRows > 0) {
+        await activityLogService.create(
+          {
+            id_pengguna: actorId,
+            aktivitas: `Menghapus pengguna ${pengguna.nama}`,
+            tabel_terkait: "pengguna",
+            id_data: id,
+          },
+          connection,
+        );
+      }
 
-			await connection.commit();
+      await connection.commit();
 
-			return result.affectedRows > 0;
-		} catch (error) {
-			await connection.rollback();
-			throw error;
-		} finally {
-			connection.release();
-		}
-	}
+      return result.affectedRows > 0;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
 
-	private validateInput(data: PenggunaInput): void {
-		if (
-			!data.nama ||
-			!data.surel ||
-			!data.kata_sandi ||
-			!data.no_telepon ||
-			!data.peran
-		) {
-			throw new Error("Semua field wajib harus diisi");
-		}
+  private validateInput(data: PenggunaInput): void {
+    if (
+      !data.nama ||
+      !data.surel ||
+      !data.kata_sandi ||
+      !data.no_telepon ||
+      !data.peran
+    ) {
+      throw new Error("Semua field wajib harus diisi");
+    }
 
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.surel)) {
-			throw new Error("Format email tidak valid");
-		}
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.surel)) {
+      throw new Error("Format email tidak valid");
+    }
 
-		if (!roleValid.includes(data.peran)) {
-			throw new Error("Peran tidak valid");
-		}
-	}
+    if (!roleValid.includes(data.peran)) {
+      throw new Error("Peran tidak valid");
+    }
+  }
 }
 
 export default new PenggunaService();

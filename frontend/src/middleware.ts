@@ -3,7 +3,7 @@ import { getToken } from "next-auth/jwt";
 import environment from "./config/environment";
 
 const dashboardByRole: Record<string, string> = {
-	ADMIN: "/admin/dashboard",
+	ADMIN: "/admin/users",
 	PEMILIK: "/owner/dashboard",
 	PENYEWA: "/tenant/dashboard",
 };

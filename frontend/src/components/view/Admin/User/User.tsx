@@ -1,7 +1,8 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,10 +20,12 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import DataTable from "@/src/components/common/DataTable";
-import { COLUMN_USER } from "./User.constant";
 import useDebounce from "@/src/components/hooks/useDebounce";
 import useQueryParams from "@/src/components/hooks/useQueryParams";
+
+import { COLUMN_USER } from "./User.constant";
 import useUser from "./useUser";
 import { User } from "@/src/types/user";
 
@@ -133,7 +136,7 @@ const UsersView = () => {
 										setSelectedUser(user);
 										setOpenDeleteUser(true);
 									}}
-									className="text-red-600"
+									className="text-red-600 focus:text-red-600"
 								>
 									Delete
 								</DropdownMenuItem>
@@ -182,8 +185,8 @@ const UsersView = () => {
 				addLabel="Add user"
 				onAdd={() => setOpenAddUser(true)}
 				totalData={meta?.totalData}
-				page={meta?.page}
-				totalPage={meta?.totalPage}
+				page={meta?.page ?? 1}
+				totalPage={meta?.totalPage ?? 1}
 				limit={limit}
 				onLimitChange={(value) =>
 					updateQuery({
@@ -198,128 +201,21 @@ const UsersView = () => {
 				}
 			/>
 
-			<Dialog
-				open={editUserOpen}
-				onOpenChange={(open) => {
-					if (!open) {
-						closeEditUser();
-					}
-				}}
-			>
-				<DialogContent
-					showCloseButton={false}
-					className="max-w-[520px] rounded-[26px] p-7 sm:p-8"
-				>
-					<DialogHeader>
-						<DialogTitle className="text-3xl font-extrabold tracking-tight">
-							Edit user
-						</DialogTitle>
-						<DialogDescription className="text-base font-medium text-slate-900">
-							{selectedUser?.name}
-						</DialogDescription>
-					</DialogHeader>
+			{/* 
+            <AddUserModal
+                open={openAddUser}
+                onOpenChange={setOpenAddUser}
+                refetchUser={refetchUser}
+            />
 
-					<div className="space-y-5">
-						<div>
-							<p className="text-sm font-semibold text-slate-900">
-								Role
-							</p>
-							<p className="mt-2 text-base text-slate-700">
-								{editRole}
-							</p>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => setEditRoleOpen((open) => !open)}
-								className="mt-3 h-11 rounded-full px-5"
-							>
-								Change role
-							</Button>
-
-							{editRoleOpen && (
-								<div className="mt-3 grid grid-cols-3 gap-2">
-									{(
-										[
-											["ADMIN", "Admin"],
-											["PEMILIK", "Pemilik"],
-											["PENYEWA", "Penyewa"],
-										] as const
-									).map(([value, label]) => (
-										<Button
-											key={value}
-											type="button"
-											variant={
-												editRole === value
-													? "default"
-													: "outline"
-											}
-											onClick={() => setEditRole(value)}
-											className="rounded-full"
-										>
-											{label}
-										</Button>
-									))}
-								</div>
-							)}
-						</div>
-
-						<div>
-							<p className="text-sm font-semibold text-slate-900">
-								Account status
-							</p>
-							<p className="mt-2 text-base text-slate-700">
-								{accountStatus}
-							</p>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() =>
-									setAccountStatus((status) =>
-										status === "Active"
-											? "Inactive"
-											: "Active",
-									)
-								}
-								className="mt-3 h-11 rounded-full px-5"
-							>
-								Change status
-							</Button>
-						</div>
-					</div>
-
-					<DialogFooter className="mx-0 mb-0 flex-col items-start gap-3 border-0 bg-transparent p-0 sm:flex-col">
-						<Button
-							type="button"
-							onClick={closeEditUser}
-							className="h-11 w-fit rounded-full bg-[#2158f5] px-6 text-sm font-semibold text-white hover:bg-[#1749df]"
-						>
-							Save account
-						</Button>
-						<Button
-							type="button"
-							variant="outline"
-							onClick={closeEditUser}
-							className="h-11 w-fit rounded-full px-6"
-						>
-							Cancel
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
-
-			{/* <AddUserModal
-				open={openAddUser}
-				onOpenChange={setOpenAddUser}
-				refetchUser={refetchUser}
-			/>
-
-			<DeleteUserModal
-				open={openDeleteUser}
-				onOpenChange={setOpenDeleteUser}
-				refetchUser={refetchUser}
-				id={selectedUser?.id_pengguna ?? ""}
-				name={selectedUser?.nama ?? ""}
-			/> */}
+            <DeleteUserModal
+                open={openDeleteUser}
+                onOpenChange={setOpenDeleteUser}
+                refetchUser={refetchUser}
+                id={selectedUser?.id_pengguna ?? ""}
+                name={selectedUser?.nama ?? ""}
+            />
+            */}
 		</>
 	);
 };
