@@ -155,7 +155,7 @@ export default {
 					tabel_terkait: "rumah",
 					id_data: String(result.insertId),
 				},
-				db,
+				connection,
 			);
 
 			await connection.commit();
@@ -243,7 +243,7 @@ export default {
 						tabel_terkait: "rumah",
 						id_data: id,
 					},
-					db,
+					connection,
 				);
 			}
 
@@ -306,7 +306,7 @@ export default {
 					tabel_terkait: "rumah",
 					id_data: id,
 				},
-				db
+				connection
 			);
 
 			await connection.commit();

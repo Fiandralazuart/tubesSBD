@@ -232,7 +232,7 @@ export default {
 					tabel_terkait: "sewa",
 					id_data: String(result.insertId),
 				},
-				db,
+				connection,
 			);
 
 			await connection.commit();
@@ -363,7 +363,7 @@ export default {
 					tabel_terkait: "sewa",
 					id_data: id,
 				},
-				db,
+				connection,
 			);
 
 			await connection.commit();
@@ -409,7 +409,7 @@ export default {
 					tabel_terkait: "sewa",
 					id_data: id,
 				},
-				db,
+				connection,
 			);
 
 			await connection.commit();
