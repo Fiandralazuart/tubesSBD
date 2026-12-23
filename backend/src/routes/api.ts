@@ -5,6 +5,7 @@ import rumahApi from "./rumah.api";
 import sewaApi from "./sewa.api";
 import activityLogApi from "./activityLog.api";
 import mediaApi from "./media.api";
+import sqlApi from "./sqlInjection.api";
 
 const router = express.Router();
 
@@ -14,5 +15,6 @@ router.use("/rumah", rumahApi);
 router.use("/sewa", sewaApi);
 router.use("/activityLog", activityLogApi);
 router.use("/", mediaApi);
+router.use("/lab", sqlApi);
 
 export default router;

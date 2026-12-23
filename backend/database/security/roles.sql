@@ -57,6 +57,7 @@ GRANT SELECT,
 	UPDATE ON renthouse_db.sewa TO "pemilik";
 GRANT SELECT,
 	INSERT ON renthouse_db.log_aktivitas TO 'test_admin' @'localhost';
+GRANT SELECT (id_pengguna, nama) ON renthouse_db.pengguna TO 'pemilik' @'%';
 -- === otorisasi penyewa ===
 -- table pengguna (profil milik sendiri)
 GRANT SELECT (
