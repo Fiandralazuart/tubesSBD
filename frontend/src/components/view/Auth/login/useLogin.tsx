@@ -29,7 +29,7 @@ const useLogin = () => {
 		});
 
 		if (!result || result.error) {
-			throw new Error("Incorrect email or password");
+			throw new Error("Email atau kata sandi salah");
 		}
 
 		return result;
@@ -56,7 +56,7 @@ const useLogin = () => {
 		},
 
 		onSuccess: async () => {
-			toast.success("Signed in successfully");
+			toast.success("Login berhasil");
 
 			reset();
 

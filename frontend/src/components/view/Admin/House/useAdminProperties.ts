@@ -31,33 +31,33 @@ const useAdminProperties = () => {
 	const remove = useMutation({
 		mutationFn: (id: string) => rumahServices.deleteRumah(id),
 		onSuccess: () => {
-			toast.success("Property deleted");
+			toast.success("Properti dihapus");
 			queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Failed to delete property")),
+			toast.error(getErrorMessage(error, "Gagal menghapus properti")),
 	});
 
 	const create = useMutation({
 		mutationFn: (payload: CreateRumahDTO) =>
 			rumahServices.createRumah(payload),
 		onSuccess: () => {
-			toast.success("Property created");
+			toast.success("Properti dibuat");
 			queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Failed to create property")),
+			toast.error(getErrorMessage(error, "Gagal membuat properti")),
 	});
 
 	const update = useMutation({
 		mutationFn: ({ id, payload }: { id: string; payload: UpdateRumahDTO }) =>
 			rumahServices.updateRumah(payload, id),
 		onSuccess: () => {
-			toast.success("Property updated");
+			toast.success("Properti diperbarui");
 			queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Failed to update property")),
+			toast.error(getErrorMessage(error, "Gagal memperbarui properti")),
 	});
 
 	return {

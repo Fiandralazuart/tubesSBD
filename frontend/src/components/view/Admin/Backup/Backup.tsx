@@ -10,7 +10,7 @@ const columns: Column<AdminBackup>[] = [
 	{ key: "tipe_backup", title: "Type" },
 	{ key: "ukuran_file", title: "Size" },
 	{ key: "dibuat_pada", title: "Created" },
-	{ key: "actions", title: "Actions", className: "text-right" },
+	{ key: "actions", title: "Aksi", className: "text-right" },
 ];
 
 const BackupView = () => {
@@ -33,7 +33,7 @@ const BackupView = () => {
 							variant="outline"
 							onClick={() => {
 								const confirmation = window.prompt(
-									"Type RESTORE_RENTHOUSE to continue",
+									"Ketik RESTORE_RENTHOUSE untuk melanjutkan",
 								);
 								if (confirmation) {
 									restore.mutate({
@@ -49,11 +49,11 @@ const BackupView = () => {
 							size="sm"
 							variant="destructive"
 							onClick={() =>
-								window.confirm("Delete backup?") &&
+								window.confirm("Hapus backup?") &&
 								remove.mutate(backup.id_backup)
 							}
 						>
-							Delete
+							Hapus
 						</Button>
 					</div>
 				);

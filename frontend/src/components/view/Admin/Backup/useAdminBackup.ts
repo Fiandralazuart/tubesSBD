@@ -30,14 +30,14 @@ const useAdminBackup = () => {
 			toast.success("Backup dibuat");
 			invalidate();
 		},
-		onError: (error) => toast.error(getErrorMessage(error, "Failed to create backup")),
+		onError: (error) => toast.error(getErrorMessage(error, "Gagal membuat backup")),
 	});
 
 	const restore = useMutation({
 		mutationFn: ({ id, confirmation }: { id: number; confirmation: string }) =>
 			backupServices.restore(id, confirmation),
 		onSuccess: () => toast.success("Database dipulihkan"),
-		onError: (error) => toast.error(getErrorMessage(error, "Failed to restore backup")),
+		onError: (error) => toast.error(getErrorMessage(error, "Gagal restore")),
 	});
 
 	const remove = useMutation({
@@ -46,7 +46,7 @@ const useAdminBackup = () => {
 			toast.success("Backup dihapus");
 			invalidate();
 		},
-		onError: (error) => toast.error(getErrorMessage(error, "Failed to delete backup")),
+		onError: (error) => toast.error(getErrorMessage(error, "Gagal menghapus backup")),
 	});
 
 	return {
