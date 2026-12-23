@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
-import { ChevronRight, House, LogOut, Search } from "lucide-react";
+import { ChevronRight, LogOut, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { SidebarItem } from "./DashboardLayoutSidebant.constant";
@@ -20,7 +21,7 @@ export default function DashboardLayoutSidebar({
 	const pathname = usePathname();
 	const { data: session } = useSession();
 
-	const userName = session?.user?.name || "User";
+	const userName = session?.user?.name || "Pengguna";
 	const userRole = session?.user?.role;
 
 	const initials = userName
@@ -31,15 +32,15 @@ export default function DashboardLayoutSidebar({
 		.join("");
 
 	const formatRole = (role?: string) => {
-		if (!role) return "User";
+		if (!role) return "Pengguna";
 
 		const roleMap: Record<string, string> = {
 			ADMIN: "Administrator",
 			ADMINISTRATOR: "Administrator",
-			OWNER: "Owner",
-			TENANT: "Tenant",
-			PEMILIK: "Owner",
-			PENYEWA: "Tenant",
+			OWNER: "Pemilik",
+			TENANT: "Penyewa",
+			PEMILIK: "Pemilik",
+			PENYEWA: "Penyewa",
 		};
 
 		const normalizedRole = role.toUpperCase();
@@ -56,7 +57,7 @@ export default function DashboardLayoutSidebar({
 	return (
 		<aside
 			className={cn(
-				"fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-slate-800 bg-slate-950 text-slate-300 transition-transform lg:relative",
+				"fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-slate-800 bg-slate-900 transition-transform lg:relative",
 				{
 					"-translate-x-full lg:translate-x-0": !isOpen,
 					"translate-x-0": isOpen,
@@ -66,9 +67,12 @@ export default function DashboardLayoutSidebar({
 			{/* BRAND */}
 			<div className="px-6 pt-6">
 				<Link href="/" className="flex items-center gap-3">
-					<span className="flex size-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-						<House size={22} />
-					</span>
+					<Image
+						src="/images/logo.png"
+						alt="RentHouse"
+						width={42}
+						height={42}
+					/>
 
 					<div>
 						<h1 className="text-lg font-bold text-white">RentHouse</h1>
@@ -80,7 +84,7 @@ export default function DashboardLayoutSidebar({
 
 			{/* USER PROFILE */}
 			<div className="mt-8 px-4">
-				<div className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-3 transition hover:bg-slate-800">
+				<div className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-800 p-3 transition hover:bg-slate-700">
 					<div className="flex items-center gap-3">
 						<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
 							{initials || "U"}
@@ -101,7 +105,7 @@ export default function DashboardLayoutSidebar({
 
 			{/* QUICK SEARCH */}
 			<div className="mt-5 px-4">
-				<div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2">
+				<div className="flex items-center gap-2 rounded-xl bg-slate-800 px-3 py-2">
 					<Search size={18} className="text-slate-500" />
 
 					<input

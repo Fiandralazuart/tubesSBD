@@ -17,6 +17,7 @@ const penggunaServices = {
 		instance.post(endpoint.PENGGUNA, payload),
 
 	getOnePengguna: (id: string) => instance.get(`${endpoint.PENGGUNA}/${id}`),
+	getAboutMe: () => instance.get(`auth/aboutMe`),
 
 	updatePengguna: (payload: UpdatePenggunaDTO, id: string) =>
 		instance.put(`${endpoint.PENGGUNA}/${id}`, payload),

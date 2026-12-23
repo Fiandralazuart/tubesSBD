@@ -30,11 +30,11 @@ const useOwnerRentals = () => {
 				id,
 			),
 		onSuccess: () => {
-			toast.success("Rental status updated");
+			toast.success("Status sewa diperbarui");
 			queryClient.invalidateQueries({ queryKey: ["owner", "rentals"] });
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Failed to update rental status")),
+			toast.error(getErrorMessage(error, "Gagal memperbarui status sewa")),
 	});
 
 	return {

@@ -277,6 +277,10 @@ async function syncR2(
 				}),
 			);
 
+			if (folder === "full") {
+				await catatBackup(name, key, info.size);
+			}
+
 			uploaded++;
 
 			await log(`R2 UPLOAD | ${folder} | ${name} | ${formatUkuran(info.size)}`);
@@ -537,6 +541,30 @@ async function main() {
 		throw new Error(
 			"Pemakaian: npm run backup:full | backup:binlog | backup:sync | backup:jadwal",
 		);
+	}
+}
+
+async function catatBackup(filename: string, storageKey: string, size: number) {
+	const conn = await mysql.createConnection({
+		host: HOST,
+		port: PORT,
+		user: USER,
+		password: PASS,
+		database: DB,
+	});
+
+	try {
+		await conn.execute(
+			`INSERT INTO backup_logs
+            (nama_file, lokasi_storage, ukuran_file, tipe_backup, status, dibuat_pada)
+            VALUES (?, ?, ?, 'AUTO', 'SUCCESS', NOW())
+            ON DUPLICATE KEY UPDATE
+            ukuran_file = VALUES(ukuran_file),
+            status = 'SUCCESS'`,
+			[filename, storageKey, size],
+		);
+	} finally {
+		await conn.end();
 	}
 }
 

@@ -68,10 +68,10 @@ const DashboardView = () => {
 		return (
 			<div className="rounded-2xl border border-red-200 bg-red-50 p-6">
 				<p className="font-semibold text-red-700">
-					Failed to load the admin dashboard.
+					Gagal memuat dashboard admin.
 				</p>
 				<Button variant="outline" className="mt-4" onClick={() => refetch()}>
-					Try again
+					Coba lagi
 				</Button>
 			</div>
 		);
@@ -79,19 +79,19 @@ const DashboardView = () => {
 
 	const stats = [
 		{
-			label: "Users",
+			label: "Pengguna",
 			value: data?.userCount ?? 0,
 			href: "/admin/users",
 			icon: Users,
 		},
 		{
-			label: "Properties",
+			label: "Properti",
 			value: data?.propertyCount ?? 0,
 			href: "/admin/houses",
 			icon: Building2,
 		},
 		{
-			label: "Rentals",
+			label: "Penyewaan",
 			value: data?.rentalCount ?? 0,
 			href: "/admin/rentals",
 			icon: ClipboardList,
@@ -109,10 +109,10 @@ const DashboardView = () => {
 			<div>
 				<p className="text-sm font-semibold text-blue-600">ADMIN DASHBOARD</p>
 				<h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-950">
-					RentHouse overview
+					Ringkasan RentHouse
 				</h1>
 				<p className="mt-2 text-slate-500">
-					Monitor users, properties, rentals, and backups from one page.
+					Pantau pengguna, properti, penyewaan, dan backup dari satu halaman.
 				</p>
 			</div>
 
@@ -123,8 +123,8 @@ const DashboardView = () => {
 			</div>
 
 			<DataTable
-				title="Recent activity"
-				description="The latest system activity."
+				title="Aktivitas terbaru"
+				description="Aktivitas sistem yang paling baru."
 				data={data?.activities ?? []}
 				columns={activityColumns}
 				renderCell={renderActivity}
@@ -142,7 +142,7 @@ const DashboardView = () => {
 				className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600"
 			>
 				<Activity className="size-4" />
-				View all activity logs
+				Lihat semua activity log
 			</Link>
 		</div>
 	);

@@ -23,29 +23,29 @@ const useOwnerProperties = () => {
 		mutationFn: (payload: CreateRumahDTO) =>
 			rumahServices.createRumah(payload),
 		onSuccess: () => {
-			toast.success("Property created");
+			toast.success("Properti dibuat");
 			invalidate();
 		},
-		onError: (error) => toast.error(getErrorMessage(error, "Failed to create property")),
+		onError: (error) => toast.error(getErrorMessage(error, "Gagal membuat properti")),
 	});
 
 	const update = useMutation({
 		mutationFn: ({ id, payload }: { id: string; payload: UpdateRumahDTO }) =>
 			rumahServices.updateRumah(payload, id),
 		onSuccess: () => {
-			toast.success("Property updated");
+			toast.success("Properti diperbarui");
 			invalidate();
 		},
-		onError: (error) => toast.error(getErrorMessage(error, "Failed to update property")),
+		onError: (error) => toast.error(getErrorMessage(error, "Gagal memperbarui properti")),
 	});
 
 	const remove = useMutation({
 		mutationFn: (id: string) => rumahServices.deleteRumah(id),
 		onSuccess: () => {
-			toast.success("Property deleted");
+			toast.success("Properti dihapus");
 			invalidate();
 		},
-		onError: (error) => toast.error(getErrorMessage(error, "Failed to delete property")),
+		onError: (error) => toast.error(getErrorMessage(error, "Gagal menghapus properti")),
 	});
 
 	return {

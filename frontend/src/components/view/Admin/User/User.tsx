@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,33 +15,40 @@ import DataTable from "@/src/components/common/DataTable";
 import useDebounce from "@/src/components/hooks/useDebounce";
 import useQueryParams from "@/src/components/hooks/useQueryParams";
 
+import { User as UserType } from "@/src/types/user";
+
 import { COLUMN_USER } from "./User.constant";
 import useUser from "./useUser";
-import { User } from "@/src/types/user";
+import AddUserModal from "./addUserModal";
+import EditUserModal from "./editUserModal";
+import DeleteUserModal from "./deleteUserModal";
 
 const UsersView = () => {
-	const { dataUser, meta, isLoadingUser, create, update, remove } = useUser();
-
-	const { search, limit, updateQuery } = useQueryParams();
-
+	const { search, page, limit, updateQuery } = useQueryParams();
 	const debounce = useDebounce();
 
-	const openEditUser = (user: User) => {
-		const role = window.prompt(
-			"New role (ADMIN, OWNER, TENANT)",
-			user.role,
-		);
+	const { dataUser, meta, isLoadingUser } = useUser({
+		search,
+		page,
+		limit,
+	});
 
-		if (
-			role === "ADMIN" ||
-			role === "PEMILIK" ||
-			role === "PENYEWA"
-		) {
-			update.mutate({ id: user.id, payload: { peran: role } });
-		}
+	const [openAddModal, setOpenAddModal] = useState(false);
+	const [openEditModal, setOpenEditModal] = useState(false);
+	const [openDeleteModal, setOpenDeleteModal] = useState(false);
+	const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
+
+	const handleEditUser = (user: UserType) => {
+		setSelectedUser(user);
+		setOpenEditModal(true);
 	};
 
-	const renderCell = (user: User, key: keyof User | "actions") => {
+	const handleDeleteUser = (user: UserType) => {
+		setSelectedUser(user);
+		setOpenDeleteModal(true);
+	};
+
+	const renderCell = (user: UserType, key: keyof UserType | "actions") => {
 		switch (key) {
 			case "name":
 				return (
@@ -72,8 +80,8 @@ const UsersView = () => {
 
 				const roleLabel = {
 					ADMIN: "Admin",
-					PEMILIK: "Owner",
-					PENYEWA: "Tenant",
+					PEMILIK: "Pemilik",
+					PENYEWA: "Penyewa",
 				};
 
 				return (
@@ -105,18 +113,12 @@ const UsersView = () => {
 							</DropdownMenuTrigger>
 
 							<DropdownMenuContent align="end">
-								<DropdownMenuItem
-									onClick={() => openEditUser(user)}
-								>
+								<DropdownMenuItem onClick={() => handleEditUser(user)}>
 									Edit
 								</DropdownMenuItem>
 
 								<DropdownMenuItem
-									onClick={() => {
-										if (window.confirm(`Delete ${user.name}?`)) {
-											remove.mutate(user.id);
-										}
-									}}
+									onClick={() => handleDeleteUser(user)}
 									className="text-red-600 focus:text-red-600"
 								>
 									Delete
@@ -135,12 +137,14 @@ const UsersView = () => {
 		<>
 			<section className="mb-8 sm:mb-10">
 				<p className="text-xs font-bold tracking-[0.16em] text-blue-700 sm:text-sm">
-					ADMIN WORKSPACE <span className="mx-1 text-slate-400">/</span>{" "}
+					ADMIN WORKSPACE <span className="mx-1 text-slate-400">/</span>
 					USER MANAGEMENT
 				</p>
+
 				<h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
 					Users
 				</h1>
+
 				<p className="mt-3 max-w-2xl text-base text-slate-500 sm:text-lg">
 					Manage user accounts, roles, and access across RentHouse.
 				</p>
@@ -164,34 +168,7 @@ const UsersView = () => {
 					}, 500)
 				}
 				addLabel="Add user"
-				onAdd={() => {
-					const name = window.prompt("Full name");
-					const email = window.prompt("Email");
-					const phone = window.prompt("Phone number");
-					const password = window.prompt("Password (minimum 8 characters)");
-					const role = window.prompt(
-						"Role (ADMIN, OWNER, TENANT)",
-						"PENYEWA",
-					);
-
-					if (
-						name &&
-						email &&
-						phone &&
-						password &&
-						(role === "ADMIN" ||
-							role === "PEMILIK" ||
-							role === "PENYEWA")
-					) {
-						create.mutate({
-							nama: name,
-							surel: email,
-							no_telepon: phone,
-							kata_sandi: password,
-							peran: role,
-						});
-					}
-				}}
+				onAdd={() => setOpenAddModal(true)}
 				totalData={meta?.totalData}
 				page={meta?.page ?? 1}
 				totalPage={meta?.totalPage ?? 1}
@@ -202,11 +179,26 @@ const UsersView = () => {
 						page: 1,
 					})
 				}
-				onPageChange={(page) =>
+				onPageChange={(value) =>
 					updateQuery({
-						page,
+						page: value,
 					})
 				}
+			/>
+
+			<AddUserModal open={openAddModal} onOpenChange={setOpenAddModal} />
+
+			<EditUserModal
+				open={openEditModal}
+				onOpenChange={setOpenEditModal}
+				user={selectedUser}
+			/>
+
+			<DeleteUserModal
+				open={openDeleteModal}
+				onOpenChange={setOpenDeleteModal}
+				id={selectedUser?.id ?? ""}
+				name={selectedUser?.name ?? ""}
 			/>
 		</>
 	);

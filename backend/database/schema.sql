@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS sewa (
 	id_rumah BIGINT UNSIGNED NOT NULL,
 	tanggal_mulai DATE NOT NULL,
 	tanggal_selesai DATE NOT NULL,
-	jumlah_malam INT UNSIGNED NOT NULL,
+	jumlah_malam INT UNSIGNED NOT NULL,A
 	total_harga DECIMAL(15, 2) NOT NULL,
 	status_sewa ENUM(
 		'MENUNGGU',
@@ -71,3 +71,16 @@ CREATE TABLE IF NOT EXISTS log_aktivitas (
 	INDEX idx_log_pengguna (id_pengguna),
 	INDEX idx_log_dibuat (dibuat_pada)
 ) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS backup_logs (
+    id_backup BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama_file VARCHAR(255) NOT NULL,
+    lokasi_storage VARCHAR(500) NOT NULL,
+    ukuran_file BIGINT UNSIGNED NOT NULL,
+    tipe_backup ENUM('MANUAL', 'AUTO') NOT NULL DEFAULT 'AUTO',
+    status ENUM('SUCCESS', 'FAILED') NOT NULL DEFAULT 'SUCCESS',
+    dibuat_pada DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY unique_backup_storage (lokasi_storage),
+    INDEX idx_backup_dibuat_pada (dibuat_pada)
+) ENGINE=InnoDB;
