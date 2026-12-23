@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS sewa (
 	id_rumah BIGINT UNSIGNED NOT NULL,
 	tanggal_mulai DATE NOT NULL,
 	tanggal_selesai DATE NOT NULL,
-	jumlah_malam INT UNSIGNED NOT NULL,
+	jumlah_malam INT UNSIGNED NOT NULL,A
 	total_harga DECIMAL(15, 2) NOT NULL,
 	status_sewa ENUM(
 		'MENUNGGU',
