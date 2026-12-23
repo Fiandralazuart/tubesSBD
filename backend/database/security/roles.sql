@@ -55,6 +55,8 @@ GRANT SELECT,
 -- table sewa
 GRANT SELECT,
 	UPDATE ON renthouse_db.sewa TO "pemilik";
+GRANT SELECT,
+	INSERT ON renthouse_db.log_aktivitas TO 'test_admin' @'localhost';
 -- === otorisasi penyewa ===
 -- table pengguna (profil milik sendiri)
 GRANT SELECT (
@@ -93,14 +95,6 @@ CREATE USER 'test_penyewa' @'localhost' IDENTIFIED BY 'Penyewa123';
 -- Akun login
 CREATE USER 'auth_account' @'localhost' IDENTIFIED BY 'Auth123';
 CREATE USER IF NOT EXISTS 'backup_account' @'%' IDENTIFIED BY 'PasswordBackup123!';
-GRANT SELECT,
-	SHOW VIEW,
-	TRIGGER,
-	EVENT ON renthouse_db.* TO 'backup_account' @'%';
-GRANT RELOAD,
-	REPLICATION CLIENT,
-	REPLICATION SLAVE,
-	SHOW_ROUTINE ON *.* TO 'backup_account' @'%';
 GRANT SELECT (
 		id_pengguna,
 		nama,
@@ -118,6 +112,14 @@ GRANT 'penyewa' TO 'test_penyewa' @'localhost';
 SET DEFAULT ROLE 'admin' TO 'test_admin' @'localhost';
 SET DEFAULT ROLE 'pemilik' TO 'test_pemilik' @'localhost';
 SET DEFAULT ROLE 'penyewa' TO 'test_penyewa' @'localhost';
+GRANT SELECT,
+	SHOW VIEW,
+	TRIGGER,
+	EVENT ON renthouse_db.* TO 'backup_account' @'%';
+GRANT RELOAD,
+	REPLICATION CLIENT,
+	REPLICATION SLAVE,
+	SHOW_ROUTINE ON *.* TO 'backup_account' @'%';
 GRANT SELECT,
 	INSERT,
 	UPDATE,
@@ -137,8 +139,5 @@ GRANT SELECT,
 GRANT CREATE,
 	DROP ON *.* TO 'backup_account' @'%';
 GRANT ALL PRIVILEGES ON renthouse_pulih.* TO 'backup_account' @'%';
-GRANT ALL PRIVILEGES
-ON renthouse_db.*
-TO 'backup_account'@'%';
-
+GRANT ALL PRIVILEGES ON renthouse_db.* TO 'backup_account' @'%';
 FLUSH PRIVILEGES;
