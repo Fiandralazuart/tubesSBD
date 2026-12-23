@@ -1,5 +1,6 @@
 const endpoint = {
 	PENGGUNA: "/pengguna",
+	ABOUTME: "/aboutMe",
 	RUMAH: "/rumah",
 	SEWA: "/sewa",
 	ACTIVITY_LOG: "/activityLog",

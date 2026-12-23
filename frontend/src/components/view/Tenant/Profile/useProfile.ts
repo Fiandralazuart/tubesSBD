@@ -58,20 +58,17 @@ const useProfile = () => {
 
 	const [tab, setTab] = useState<ProfileTab>("personal");
 
-	const userId = session?.user?.id;
-
 	const {
 		data: profile,
 		isLoading,
 		isError: isProfileError,
 	} = useQuery({
-		queryKey: ["profile", userId],
+		queryKey: ["profile"],
 		queryFn: async (): Promise<IPengguna> => {
-			const result = await penggunaServices.getOnePengguna(userId as string);
+			const result = await penggunaServices.getAboutMe();
 
 			return result.data.data as IPengguna;
 		},
-		enabled: Boolean(userId),
 		retry: false,
 	});
 
@@ -96,15 +93,22 @@ const useProfile = () => {
 					no_telepon: data.no_telepon,
 					alamat: data.alamat.trim() || null,
 				},
-				userId as string,
+				String(profile?.id_pengguna),
 			),
+
 		onSuccess: async (_result, data) => {
 			toast.success("Your profile has been updated.");
 
-			queryClient.invalidateQueries({ queryKey: ["profile"] });
+			await queryClient.invalidateQueries({
+				queryKey: ["profile"],
+			});
 
-			await updateSession({ name: data.nama, email: data.surel });
+			await updateSession({
+				name: data.nama,
+				email: data.surel,
+			});
 		},
+
 		onError: (error) => {
 			toast.error(getErrorMessage(error, "Failed to update profile"));
 		},
@@ -112,28 +116,40 @@ const useProfile = () => {
 
 	const passwordForm = useForm<PasswordForm>({
 		resolver: zodResolver(passwordSchema),
-		defaultValues: { current: "", next: "", confirm: "" },
+		defaultValues: {
+			current: "",
+			next: "",
+			confirm: "",
+		},
 	});
 
 	const { mutate: mutatePassword, isPending: isPendingPassword } = useMutation({
 		mutationFn: async (data: PasswordForm) =>
 			penggunaServices.changePassword(
-				{ kata_sandi_lama: data.current, kata_sandi_baru: data.next },
-				userId as string,
+				{
+					kata_sandi_lama: data.current,
+					kata_sandi_baru: data.next,
+				},
+				String(profile?.id_pengguna),
 			),
+
 		onSuccess: () => {
 			toast.success("Your password has been updated.");
 			passwordForm.reset();
 		},
+
 		onError: (error) => {
 			toast.error(getErrorMessage(error, "Failed to update password"));
 		},
 	});
 
+	console.log(profile);
+
 	return {
 		tab,
 		setTab,
 
+		profile,
 		userName: profileValues.nama || "Tenant",
 		isLoading,
 		isProfileError,
